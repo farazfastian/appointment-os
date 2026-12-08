@@ -13,15 +13,22 @@ Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 cp .env.example .env
-uv run python scripts/reset_db.py      # create tables and load sample data
+uv run python scripts/reset_db.py
 ```
 
-Then in two terminals:
+`reset_db.py` creates the tables and loads the sample data. Then start the API in one terminal:
 
 ```bash
-uv run uvicorn app.main:app --reload   # API on http://127.0.0.1:8000 (docs at /docs)
-uv run streamlit run app/ui/app.py     # UI on http://localhost:8501
+uv run uvicorn app.main:app --reload
 ```
+
+and the UI in a second terminal, in the same folder:
+
+```bash
+uv run streamlit run app/ui/Home.py
+```
+
+The API runs on http://127.0.0.1:8000 (interactive docs at `/docs`), the UI on http://localhost:8501.
 
 - Public form for the dental clinic: `http://localhost:8501/Submit_Enquiry?business=bright-smile-dental`
 - Public form for the salon: `http://localhost:8501/Submit_Enquiry?business=glow-hair-studio`
@@ -38,7 +45,7 @@ Follow the journeys in [docs/journeys.md](docs/journeys.md). J1 and J6 work end 
 ## Develop
 
 ```bash
-uv run pre-commit install   # once
+uv run pre-commit install
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run mypy app

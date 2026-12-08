@@ -1,4 +1,4 @@
-"""Streamlit entry point. Run with: uv run streamlit run app/ui/app.py"""
+"""Streamlit entry point. Run with: uv run streamlit run app/ui/Home.py"""
 
 import streamlit as st
 

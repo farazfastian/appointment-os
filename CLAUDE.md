@@ -21,7 +21,7 @@ LLM features (Phase 1 onward) are eval-first: labelled cases and a pass threshol
 | Install | `uv sync` |
 | Reset and seed the database | `uv run python scripts/reset_db.py` |
 | Run the API | `uv run uvicorn app.main:app --reload` |
-| Run the UI | `uv run streamlit run app/ui/app.py` |
+| Run the UI | `uv run streamlit run app/ui/Home.py` |
 | All tests | `uv run pytest` |
 | One test file | `uv run pytest tests/test_tenancy.py` |
 | Lint / format | `uv run ruff check .` / `uv run ruff format .` |
