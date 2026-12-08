@@ -1,0 +1,46 @@
+# Delivery roadmap
+
+Approved order (2026-12-08). Booking comes before RAG because it is the core loop; documents come later because they sit off that loop; governance is built into every phase, and Phase 6 hardens it. Each phase starts with a plan that reviews the practices schedule below and proposes what that phase adds.
+
+| Phase | Scope |
+| --- | --- |
+| 0 | Foundation and value case |
+| 1 | Enquiry capture and LLM assistant, plus an extraction eval set and basic prompt-injection handling |
+| 2 | Booking and workflow automation |
+| 3 | Knowledge assistant / RAG |
+| 4 | Follow-up, retention and bounded agent |
+| 5 | Document intelligence |
+| 6 | Governance, observability and production readiness (hardens what earlier phases built) |
+| 7 | Multi-agent orchestration, only if there is a clear need |
+
+## Current milestone: Phase 0 and Slice 1 (`v0.1.0`)
+
+Delivered as a walking skeleton first, then one small PR per story (see `SPEC.md`).
+
+| Step | Stories | State |
+| --- | --- | --- |
+| Walking skeleton | US-00, US-01, US-04, US-11, US-12 (core) | In review |
+| Validation | US-02 | Next |
+| Returning customers | US-03 | Planned |
+| Filtering and detail | US-05, US-06 | Planned |
+| Status workflow | US-07, US-08 | Planned |
+| Staff-logged enquiries | US-09 | Planned |
+| Audit trail views | US-10 | Planned |
+
+## Practices schedule
+
+The principle: lay the right foundation now, and add each practice in the phase whose feature needs it.
+
+| Practice | When |
+| --- | --- |
+| User stories with Given/When/Then, TDD, ADRs, glossary | Now |
+| Multi-tenancy, module boundaries (import-linter), one transaction per request | Now |
+| CI, pre-commit, secret scanning, PR template | Now |
+| Lightweight BDD (Given/When/Then mirrored in test names) | Now |
+| Eval-driven development, prompt versioning, structured logs, full threat model, privacy doc | Phase 1 |
+| Executable BDD (`pytest-bdd`), domain events, Alembic | Phase 2 |
+| RAG eval set with cross-tenant cases | Phase 3 |
+| Agent tool permissions and action log tests | Phase 4 |
+| Coverage gate, property-based tests, API contract snapshot, Dependabot, changelog, issue templates | When a concrete need appears |
+| Auth and RBAC, observability dashboards, accessibility, load testing, mutation testing, SBOM | Phase 6 |
+| Microservices, event sourcing, Kubernetes | Not planned |
