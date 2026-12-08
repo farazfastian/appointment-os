@@ -1,7 +1,7 @@
 """Regression: Streamlit puts the entry script's folder first on sys.path.
 
-If that folder holds a file named like the top-level package (as app/ui/app.py once did), every page's
-`from app.ui...` import resolves to that file instead of the package and the UI fails to start.
+If that folder holds a file named like the top-level package (as app/ui/app.py once did),
+every page's `from app.ui...` import resolves to that file and the UI fails to start.
 """
 
 import subprocess
