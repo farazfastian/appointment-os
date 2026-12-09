@@ -10,13 +10,35 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.orm import Session
 
 from app.modules import business, customers
-from app.modules.governance import Actor, ActorType, list_events_for, record_audit_event
+from app.modules.governance import (
+    Actor,
+    ActorType,
+    list_ai_interactions_for,
+    list_events_for,
+    record_audit_event,
+)
 from app.shared.clock import Clock
 from app.shared.errors import DomainError, NotFound
 
 from . import repository
-from .models import ALLOWED_TRANSITIONS, Enquiry, EnquiryChannel, EnquiryStatus, TimeOfDay
-from .schemas import EnquiryCreate, EnquiryDetail, EnquiryRead, HistoryEntry, StatusChange
+from .models import (
+    ALLOWED_TRANSITIONS,
+    Enquiry,
+    EnquiryChannel,
+    EnquiryStatus,
+    EnquirySuggestion,
+    SuggestionStatus,
+    TimeOfDay,
+)
+from .schemas import (
+    AICallRead,
+    EnquiryCreate,
+    EnquiryDetail,
+    EnquiryRead,
+    HistoryEntry,
+    StatusChange,
+    SuggestionRead,
+)
 
 MAX_DAYS_AHEAD = 180
 
@@ -100,6 +122,34 @@ def get_enquiry_detail(session: Session, enquiry_id: int) -> EnquiryDetail:
         customer_phone=customer.phone,
         allowed_next=sorted(ALLOWED_TRANSITIONS[summary.status]),
         history=history,
+        suggestion=_latest_suggestion(session, enquiry.id),
+        ai_calls=[
+            AICallRead(outcome=call.outcome.value, prompt_version=call.prompt_version)
+            for call in list_ai_interactions_for(session, "enquiry", enquiry.id)
+        ],
+    )
+
+
+def _latest_suggestion(session: Session, enquiry_id: int) -> SuggestionRead | None:
+    suggestion = repository.latest_suggestion(session, enquiry_id)
+    return _to_suggestion_read(session, suggestion) if suggestion else None
+
+
+def _to_suggestion_read(session: Session, s: EnquirySuggestion) -> SuggestionRead:
+    service = business.get_service(session, s.service_id) if s.service_id else None
+    return SuggestionRead(
+        id=s.id,
+        status=SuggestionStatus(s.status),
+        service_id=s.service_id,
+        service_name=service.name if service else None,
+        urgency=s.urgency,
+        preferred_date=s.preferred_date,
+        time_of_day=s.time_of_day,
+        summary=s.summary,
+        injection_suspected=s.injection_suspected,
+        model=s.model,
+        prompt_version=s.prompt_version,
+        created_at=s.created_at,
     )
 
 

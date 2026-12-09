@@ -26,7 +26,13 @@ class ApiClient:
         self._timeout = timeout
 
     def _request(
-        self, method: str, path: str, *, tenant: str | None = None, json: Any = None
+        self,
+        method: str,
+        path: str,
+        *,
+        tenant: str | None = None,
+        json: Any = None,
+        timeout: float | None = None,
     ) -> Any:
         headers = {"X-Tenant": tenant} if tenant else {}
         try:
@@ -35,7 +41,7 @@ class ApiClient:
                 f"{self._base_url}{path}",
                 headers=headers,
                 json=json,
-                timeout=self._timeout,
+                timeout=timeout or self._timeout,
             )
         except httpx.TransportError as exc:
             raise BackendUnavailable(str(exc)) from exc
@@ -76,3 +82,9 @@ class ApiClient:
         body = {"status": status, "staff_id": staff_id}
         path = f"/api/v1/enquiries/{enquiry_id}/status"
         return dict(self._request("POST", path, tenant=tenant, json=body))
+
+    def suggest_fields(self, tenant: str, enquiry_id: int, *, staff_id: int) -> dict[str, Any]:
+        """Ask the AI for a suggestion. Slower than other calls, so it gets a longer timeout."""
+        path = f"/api/v1/enquiries/{enquiry_id}/suggestion"
+        body = {"staff_id": staff_id}
+        return dict(self._request("POST", path, tenant=tenant, json=body, timeout=45.0))

@@ -3,13 +3,21 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import Tenant, get_clock, get_db, get_tenant
+from app.api.deps import Tenant, get_clock, get_db, get_llm_client, get_tenant
 from app.modules.governance import Actor
 from app.shared.clock import Clock
+from app.shared.llm import LLMClient
 
-from . import service
+from . import service, suggestions
 from .models import EnquiryChannel, EnquiryStatus
-from .schemas import EnquiryCreate, EnquiryDetail, EnquiryRead, StatusChange
+from .schemas import (
+    EnquiryCreate,
+    EnquiryDetail,
+    EnquiryRead,
+    StatusChange,
+    SuggestionRead,
+    SuggestRequest,
+)
 
 router = APIRouter(prefix="/api/v1/enquiries", tags=["enquiries"])
 
@@ -62,3 +70,24 @@ def change_status(
     updated = service.change_status(db, enquiry_id, change, clock=clock)
     db.commit()
     return updated
+
+
+@router.post("/{enquiry_id}/suggestion", status_code=status.HTTP_201_CREATED)
+def suggest_fields(
+    enquiry_id: int,
+    request: SuggestRequest,
+    db: DbSession,
+    _tenant: CurrentTenant,
+    clock: CurrentClock,
+    llm: Annotated[LLMClient, Depends(get_llm_client)],
+) -> SuggestionRead:
+    """Staff ask the AI to suggest fields. Stored as a proposal; the enquiry is not changed."""
+    try:
+        suggestion = suggestions.suggest_fields(
+            db, enquiry_id, staff_id=request.staff_id, client=llm, clock=clock
+        )
+    except suggestions.AISuggestionFailed:
+        db.commit()  # keep the AI call log even when the call failed
+        raise
+    db.commit()
+    return suggestion

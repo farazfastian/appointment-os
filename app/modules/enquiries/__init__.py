@@ -1,7 +1,23 @@
-"""Enquiries module: capture, inbox and status workflow. Public interface below."""
+"""Enquiries module: capture, inbox, status workflow and AI suggestions. Public interface below."""
 
+from .extraction import (
+    PROMPT_NAME,
+    PROMPT_VERSION,
+    Extraction,
+    ExtractionContext,
+    build_request,
+    parse_extraction,
+)
 from .models import ALLOWED_TRANSITIONS, EnquiryChannel, EnquiryStatus, TimeOfDay
-from .schemas import EnquiryCreate, EnquiryDetail, EnquiryRead, HistoryEntry, StatusChange
+from .schemas import (
+    EnquiryCreate,
+    EnquiryDetail,
+    EnquiryRead,
+    HistoryEntry,
+    StatusChange,
+    SuggestionRead,
+    SuggestRequest,
+)
 from .service import (
     InvalidEnquiry,
     InvalidTransition,
@@ -12,23 +28,34 @@ from .service import (
     list_enquiries,
     status_counts,
 )
+from .suggestions import AISuggestionFailed, suggest_fields
 
 __all__ = [
     "ALLOWED_TRANSITIONS",
+    "PROMPT_NAME",
+    "PROMPT_VERSION",
+    "AISuggestionFailed",
     "EnquiryChannel",
     "EnquiryCreate",
     "EnquiryDetail",
     "EnquiryRead",
     "EnquiryStatus",
+    "Extraction",
+    "ExtractionContext",
     "HistoryEntry",
     "InvalidEnquiry",
     "InvalidTransition",
     "StatusChange",
+    "SuggestRequest",
+    "SuggestionRead",
     "TimeOfDay",
+    "build_request",
     "change_status",
     "count_enquiries",
     "create_enquiry",
     "get_enquiry_detail",
     "list_enquiries",
+    "parse_extraction",
     "status_counts",
+    "suggest_fields",
 ]

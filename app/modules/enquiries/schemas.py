@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, mo
 
 from app.shared.phone import normalise_phone
 
-from .models import EnquiryChannel, EnquiryStatus, TimeOfDay
+from .models import EnquiryChannel, EnquiryStatus, SuggestionStatus, TimeOfDay
 
 
 class EnquiryCreate(BaseModel):
@@ -56,13 +56,45 @@ class HistoryEntry(BaseModel):
     details: dict[str, Any]
 
 
+class SuggestionRead(BaseModel):
+    """The latest AI suggestion for an enquiry: a proposal for staff to check."""
+
+    id: int
+    status: SuggestionStatus
+    service_id: int | None
+    service_name: str | None
+    urgency: str
+    preferred_date: date | None
+    time_of_day: str | None
+    summary: str
+    injection_suspected: bool
+    model: str
+    prompt_version: str
+    created_at: datetime
+
+
+class AICallRead(BaseModel):
+    """One LLM call made for this enquiry, as staff see it: outcome only, no text."""
+
+    outcome: str
+    prompt_version: str
+
+
+class SuggestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    staff_id: int
+
+
 class EnquiryDetail(EnquiryRead):
-    """One enquiry in full, for staff: contact details, next statuses and history."""
+    """One enquiry in full, for staff: contact details, next statuses, history and AI help."""
 
     customer_email: str | None
     customer_phone: str | None
     allowed_next: list[EnquiryStatus]
     history: list[HistoryEntry]
+    suggestion: SuggestionRead | None = None
+    ai_calls: list[AICallRead] = []
 
 
 class StatusChange(BaseModel):

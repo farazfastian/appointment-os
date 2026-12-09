@@ -46,6 +46,33 @@ with right:
 st.subheader("Message")
 st.text(detail["message"])
 
+st.subheader("AI suggestion")
+st.caption("The AI only suggests. Nothing changes on this enquiry until staff decide (US-16).")
+if st.button("Suggest fields"):
+    with st.spinner("Asking the AI..."):
+        try:
+            api.suggest_fields(tenant, enquiry_id, staff_id=staff_id)
+        except ApiError as error:
+            st.error(error.message)
+        else:
+            st.rerun()
+suggestion = detail["suggestion"]
+if suggestion:
+    if suggestion["injection_suspected"]:
+        st.warning(
+            "This message seems to contain instructions aimed at the AI. "
+            "They were ignored; check the suggestion carefully."
+        )
+    st.write(f"**Summary:** {suggestion['summary']}")
+    st.write(f"Service: {suggestion['service_name'] or 'None found'}")
+    st.write(f"Urgency: {suggestion['urgency']}")
+    st.write(f"Date: {suggestion['preferred_date'] or 'None found'}")
+    st.write(f"Time of day: {suggestion['time_of_day'] or 'None found'}")
+    st.caption(
+        f"Status: {suggestion['status']} · model {suggestion['model']} · "
+        f"prompt {suggestion['prompt_version']}"
+    )
+
 st.subheader("Change status")
 if detail["allowed_next"]:
     with st.form("status"):

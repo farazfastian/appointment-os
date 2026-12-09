@@ -1,7 +1,15 @@
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, ForeignKeyConstraint, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    Date,
+    ForeignKeyConstraint,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.shared.db import Base, TimestampMixin, UTCDateTime
@@ -75,3 +83,34 @@ class Enquiry(TenantScoped, TimestampMixin, Base):
     assigned_staff_id: Mapped[int | None] = mapped_column(Integer)
     received_at: Mapped[datetime] = mapped_column(UTCDateTime())
     status_changed_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class SuggestionStatus(StrEnum):
+    PROPOSED = "proposed"
+    ACCEPTED = "accepted"
+    EDITED = "edited"
+    REJECTED = "rejected"
+
+
+class EnquirySuggestion(TenantScoped, Base):
+    """Fields the AI proposed for an enquiry. A proposal only: never copied onto the enquiry
+    without a staff decision (ADR-0004, US-16)."""
+
+    __tablename__ = "enquiry_suggestion"
+    __table_args__ = (
+        ForeignKeyConstraint(["business_id", "enquiry_id"], ["enquiry.business_id", "enquiry.id"]),
+        ForeignKeyConstraint(["business_id", "service_id"], ["service.business_id", "service.id"]),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    enquiry_id: Mapped[int] = mapped_column(Integer, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    status: Mapped[str] = mapped_column(String(20), default=SuggestionStatus.PROPOSED.value)
+    service_id: Mapped[int | None] = mapped_column(Integer)
+    urgency: Mapped[str] = mapped_column(String(20))
+    preferred_date: Mapped[date | None] = mapped_column(Date)
+    time_of_day: Mapped[str | None] = mapped_column(String(20))
+    summary: Mapped[str] = mapped_column(Text)
+    injection_suspected: Mapped[bool] = mapped_column(Boolean)
+    model: Mapped[str] = mapped_column(String(80))
+    prompt_version: Mapped[str] = mapped_column(String(20))

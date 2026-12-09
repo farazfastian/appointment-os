@@ -8,11 +8,12 @@ from typing import Annotated
 from fastapi import Depends, Header
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.modules.business import get_active_business_by_slug
 from app.shared.clock import Clock, SystemClock
 from app.shared.db import make_engine, make_session_factory
 from app.shared.errors import DomainError
+from app.shared.llm import LLMClient, OpenAICompatibleClient
 from app.shared.tenancy import set_tenant
 
 
@@ -64,3 +65,20 @@ def get_tenant(
 
 def get_clock() -> Clock:
     return SystemClock()
+
+
+class AINotConfigured(DomainError):
+    status_code = 503
+    code = "ai_not_configured"
+
+
+@lru_cache
+def _llm_client(base_url: str, api_key: str, model: str) -> OpenAICompatibleClient:
+    return OpenAICompatibleClient(base_url=base_url, api_key=api_key, model=model)
+
+
+def get_llm_client(settings: Annotated[Settings, Depends(get_settings)]) -> LLMClient:
+    """The configured LLM provider (ADR-0007). Tests override this with a fake client."""
+    if not settings.llm_api_key:
+        raise AINotConfigured("AI suggestions are off: set LLM_API_KEY in .env (see .env.example).")
+    return _llm_client(settings.llm_base_url, settings.llm_api_key, settings.llm_model)
