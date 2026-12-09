@@ -32,10 +32,11 @@ Closing requires a reason: no_response, not_suitable, duplicate, spam or other. 
 - `full_name`: required, 2 to 120 characters after trimming.
 - At least one of `email` or `phone`.
 - `email`: valid format, stored lower-case.
-- `phone`: spaces, dashes and brackets stripped, normalised to +92 form; Pakistani mobiles as 03xx xxxxxxx or +92 3xx xxxxxxx; other countries as + and 8 to 15 digits. *(US-02)*
+- `phone`: spaces, dashes and brackets stripped, then stored in international form (`+923001234567`). Pakistani mobiles as 03xx xxxxxxx or +92 3xx xxxxxxx; other countries as + and 8 to 15 digits. Pakistani landlines are not accepted.
 - `message`: required, 10 to 2,000 characters.
 - `preferred_service_id`: optional; must be an active service of this business.
-- `preferred_date`: optional; today or later in the business timezone, at most 180 days ahead. *(US-02)*
+- `preferred_date`: optional; today or later in the business timezone, at most 180 days ahead.
+- Every validation error names its field in `fields`, and the form shows each message under that field.
 - `preferred_time_of_day`: optional; morning, afternoon, evening or any.
 - The public form always records channel `web_form`; unknown fields are rejected.
 
@@ -54,12 +55,12 @@ Each story is a GitHub Issue. Each Given/When/Then line names the test that prov
 - Given valid name, email and message, when I submit, then I get a reference number and the enquiry is stored with status `new` and channel `web_form`. `test_create_enquiry_valid`, `test_post_enquiry_returns_201`
 - Given a service, preferred date and time of day, when I submit, then they are stored on the enquiry. `test_create_enquiry_with_preferences`
 
-### US-02 Get clear errors on bad input · Planned (contact rule done)
+### US-02 Get clear errors on bad input · Done
 
 - Given neither email nor phone, when I submit, then I get a 422 saying one contact method is required. `test_requires_email_or_phone`
-- Given a malformed email, an invalid phone, or a message under 10 characters, then the error names the field. `test_field_validation[...]`
-- Given a preferred date in the past or more than 180 days ahead, then it is rejected. `test_preferred_date_window`
-- Given an inactive or unknown service id, then it is rejected. `test_rejects_unknown_service`
+- Given a malformed email, an invalid phone, or a message under 10 characters, then the error names the field. `test_field_validation[...]`, `test_normalises_valid_numbers`, `test_rejects_invalid_numbers`
+- Given a preferred date in the past or more than 180 days ahead, then it is rejected; "today" is the business's date, not UTC. `test_preferred_date_window`, `test_preferred_date_uses_business_timezone`, `test_rule_errors_name_the_field`
+- Given an inactive, unknown or other business's service id, then it is rejected. `test_rejects_unknown_service`, `test_rejects_inactive_service`, `test_rejects_other_business_service`
 
 ### US-03 Recognise a returning customer · Planned
 
