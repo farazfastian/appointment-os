@@ -17,7 +17,7 @@ class EnquiryStatus(StrEnum):
     CLOSED = "closed"
 
 
-# The status workflow from SPEC.md. Anything not listed here is refused.
+# The status workflow from docs/spec/enquiries.md. Anything not listed here is refused.
 ALLOWED_TRANSITIONS: dict[EnquiryStatus, frozenset[EnquiryStatus]] = {
     EnquiryStatus.NEW: frozenset({EnquiryStatus.IN_REVIEW, EnquiryStatus.CLOSED}),
     EnquiryStatus.IN_REVIEW: frozenset(

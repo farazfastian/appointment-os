@@ -1,6 +1,6 @@
 # Working rules for AI assistants on this repo
 
-Read `SPEC.md`, this file and the relevant code before changing anything. Architecture: `docs/architecture.md`. Decisions: `docs/adr/`.
+Read `SPEC.md` (the index) and the module spec in `docs/spec/`, this file and the relevant code before changing anything. Architecture: `docs/architecture.md`. Decisions: `docs/adr/`.
 
 ## Workflow (every feature)
 
@@ -9,7 +9,7 @@ Read `SPEC.md`, this file and the relevant code before changing anything. Archit
 3. Build test-first: turn the story's Given/When/Then into failing tests, run them and see them fail, write the least code that passes, then refactor with tests green.
 4. Never edit a committed test to make code pass. If a test is wrong, fix it in its own commit and say why.
 5. Run all checks (below); fix failures.
-6. Update SPEC.md, ADRs and `docs/` in the same PR as the code.
+6. Update the module spec in `docs/spec/` (and the SPEC.md index), ADRs and `docs/` in the same PR as the code.
 7. Open a PR using the template, with a summary of changed files and check results. The owner reviews and merges.
 
 LLM features (Phase 1 onward) are eval-first: labelled cases and a pass threshold before the prompt. Code around the LLM is tested against a fake client.
