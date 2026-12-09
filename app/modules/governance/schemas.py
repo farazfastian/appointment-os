@@ -43,3 +43,27 @@ class AuditEventRead(BaseModel):
     entity_type: str
     entity_id: int
     details: dict[str, Any]
+
+
+class AIOutcome(StrEnum):
+    OK = "ok"
+    UNAVAILABLE = "unavailable"
+    BAD_RESPONSE = "bad_response"
+    INVALID_OUTPUT = "invalid_output"
+
+
+class AIInteractionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    occurred_at: datetime
+    purpose: str
+    entity_type: str
+    entity_id: int
+    model: str
+    prompt_name: str
+    prompt_version: str
+    outcome: AIOutcome
+    latency_ms: int
+    input_tokens: int | None
+    output_tokens: int | None

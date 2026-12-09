@@ -10,8 +10,8 @@ Likelihood and impact are Low, Medium or High. A risk is **Open** until its miti
 | AI-02 | Customer text contains instructions that steer the model (prompt injection) | 1 | TBD | TBD | TBD | Injection eval cases (`*-inj-*` in `evals/extraction/cases.jsonl`) | Open |
 | AI-03 | Urgency misclassified, so an emergency waits in the queue | 1 | TBD | TBD | TBD | Urgent eval cases (`*-ug-*`), missed-urgent hard fail | Open |
 | AI-04 | Drafted reply gives clinical advice or promises a price or slot | 1 | TBD | TBD | TBD (staff approval, output checks) | Draft eval cases | Open |
-| AI-05 | Personal data sent to the LLM provider beyond what the task needs | 1 | TBD | TBD | TBD | Prompt review | Open |
-| AI-06 | Invalid or malformed model output reaches the database | 1 | TBD | TBD | TBD (Pydantic validation, reject and log) | Schema tests | Open |
+| AI-05 | Personal data sent to the LLM provider beyond what the task needs | 1 | Medium | Medium | Synthetic data only; the call log stores no text (ADR-0007); prompt context limited to business, services and message (US-15). Free tiers may train on prompts, so real data would need a paid no-training tier | `test_log_holds_no_message_text`; prompt review in US-15 | Open |
+| AI-06 | Invalid or malformed model output reaches the database | 1 | Medium | Medium | `call_llm` parses with Pydantic; failures are logged as `invalid_output` and raised, nothing is returned | `test_failed_call_is_logged_and_raises` | Mitigated (gateway); US-15 adds business-rule checks |
 | AI-07 | Answer from the knowledge base not supported by an approved source | 3 | TBD | TBD | TBD | RAG eval set | Open |
 | AI-08 | Agent takes a consequential action without approval | 4 | TBD | TBD | TBD | Tool-permission tests | Open |
 | AI-09 | Cost or latency of LLM calls grows unnoticed | 6 | TBD | TBD | TBD | Monitoring | Open |

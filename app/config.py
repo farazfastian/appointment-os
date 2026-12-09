@@ -10,6 +10,10 @@ from dotenv import load_dotenv
 class Settings:
     database_url: str
     api_base_url: str
+    # LLM gateway (ADR-0007): any OpenAI-compatible endpoint. Gemini's free tier by default.
+    llm_base_url: str
+    llm_model: str
+    llm_api_key: str | None
 
 
 def get_settings() -> Settings:
@@ -17,4 +21,9 @@ def get_settings() -> Settings:
     return Settings(
         database_url=os.getenv("DATABASE_URL", "sqlite:///data/appointment_os.db"),
         api_base_url=os.getenv("API_BASE_URL", "http://127.0.0.1:8000"),
+        llm_base_url=os.getenv(
+            "LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
+        ),
+        llm_model=os.getenv("LLM_MODEL", "gemini-3.8-flash"),
+        llm_api_key=os.getenv("LLM_API_KEY") or None,
     )
