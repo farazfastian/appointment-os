@@ -10,6 +10,11 @@ def insert(session: Session, enquiry: Enquiry) -> Enquiry:
     return enquiry
 
 
+def by_id(session: Session, enquiry_id: int) -> Enquiry | None:
+    # A query, not session.get(), so the tenant filter always applies.
+    return session.scalars(select(Enquiry).where(Enquiry.id == enquiry_id)).first()
+
+
 def newest_first(session: Session, limit: int, offset: int) -> list[Enquiry]:
     query = (
         select(Enquiry)
