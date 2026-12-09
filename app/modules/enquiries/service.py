@@ -10,13 +10,13 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.orm import Session
 
 from app.modules import business, customers
-from app.modules.governance import Actor, record_audit_event
+from app.modules.governance import Actor, ActorType, list_events_for, record_audit_event
 from app.shared.clock import Clock
-from app.shared.errors import DomainError
+from app.shared.errors import DomainError, NotFound
 
 from . import repository
-from .models import Enquiry, EnquiryChannel, EnquiryStatus, TimeOfDay
-from .schemas import EnquiryCreate, EnquiryRead
+from .models import ALLOWED_TRANSITIONS, Enquiry, EnquiryChannel, EnquiryStatus, TimeOfDay
+from .schemas import EnquiryCreate, EnquiryDetail, EnquiryRead, HistoryEntry, StatusChange
 
 MAX_DAYS_AHEAD = 180
 
@@ -73,6 +73,74 @@ def create_enquiry(
         details={"channel": channel.value},
     )
     return _to_read([enquiry], session)[0]
+
+
+class InvalidTransition(DomainError):
+    status_code = 409
+    code = "invalid_transition"
+
+
+def get_enquiry_detail(session: Session, enquiry_id: int) -> EnquiryDetail:
+    enquiry = _get_or_404(session, enquiry_id)
+    summary = _to_read([enquiry], session)[0]
+    customer = customers.get_customers(session, {enquiry.customer_id})[enquiry.customer_id]
+    staff_names = {s.id: s.display_name for s in business.list_staff(session)}
+    history = [
+        HistoryEntry(
+            occurred_at=event.occurred_at,
+            action=event.action,
+            actor=_actor_label(event.actor_type, event.actor_id, staff_names),
+            details=event.details,
+        )
+        for event in list_events_for(session, "enquiry", enquiry.id)
+    ]
+    return EnquiryDetail(
+        **summary.model_dump(),
+        customer_email=customer.email,
+        customer_phone=customer.phone,
+        allowed_next=sorted(ALLOWED_TRANSITIONS[summary.status]),
+        history=history,
+    )
+
+
+def change_status(
+    session: Session, enquiry_id: int, change: StatusChange, *, clock: Clock
+) -> EnquiryRead:
+    """Move an enquiry along the SPEC workflow, as a staff member of this business."""
+    enquiry = _get_or_404(session, enquiry_id)
+    if change.staff_id not in {s.id for s in business.list_staff(session)}:
+        raise InvalidEnquiry("staff_id", "Choose a staff member of this business.")
+    current = EnquiryStatus(enquiry.status)
+    if change.status not in ALLOWED_TRANSITIONS[current]:
+        raise InvalidTransition(f"An enquiry can't move from {current} to {change.status}.")
+
+    now = clock.now()
+    enquiry.status = change.status.value
+    enquiry.status_changed_at = now
+    session.flush()
+    record_audit_event(
+        session,
+        actor=Actor.staff(change.staff_id),
+        action="enquiry.status_changed",
+        entity_type="enquiry",
+        entity_id=enquiry.id,
+        occurred_at=now,
+        details={"from": current.value, "to": change.status.value},
+    )
+    return _to_read([enquiry], session)[0]
+
+
+def _get_or_404(session: Session, enquiry_id: int) -> Enquiry:
+    enquiry = repository.by_id(session, enquiry_id)
+    if enquiry is None:
+        raise NotFound("No such enquiry.")
+    return enquiry
+
+
+def _actor_label(actor_type: ActorType, actor_id: int | None, staff: dict[int, str]) -> str:
+    if actor_type == ActorType.STAFF and actor_id is not None:
+        return staff.get(actor_id, f"Staff #{actor_id}")
+    return actor_type.value.capitalize()
 
 
 def _check_rules(session: Session, data: EnquiryCreate, clock: Clock) -> None:

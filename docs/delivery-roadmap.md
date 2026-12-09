@@ -21,11 +21,11 @@ Delivered as a walking skeleton first, then one small PR per story (see `SPEC.md
 | --- | --- | --- |
 | Walking skeleton | US-00, US-01, US-04, US-11, US-12 (core) | Done |
 | Validation | US-02 | Done |
-| Returning customers | US-03 | In review |
-| Filtering and detail | US-05, US-06 | Next |
-| Status workflow | US-07, US-08 | Planned |
-| Staff-logged enquiries | US-09 | Planned |
-| Audit trail views | US-10 | Planned |
+| Returning customers | US-03 | Done |
+| Enquiry detail and basic status change | US-06, US-07 (slim) | In review |
+| Next: Phase 1, Enquiry + LLM | | Next |
+
+**Later** (deferred on 2026-12-09: this is a learning POC, so only what the AI phases need is built now): inbox filters (US-05), close reasons and reopen notes (US-08), staff-logged phone and walk-in enquiries (US-09), audit trail views and the remaining audit tests (US-10).
 
 ## Practices schedule
 

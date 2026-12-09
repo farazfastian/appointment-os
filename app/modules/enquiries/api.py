@@ -9,7 +9,7 @@ from app.shared.clock import Clock
 
 from . import service
 from .models import EnquiryChannel, EnquiryStatus
-from .schemas import EnquiryCreate, EnquiryRead
+from .schemas import EnquiryCreate, EnquiryDetail, EnquiryRead, StatusChange
 
 router = APIRouter(prefix="/api/v1/enquiries", tags=["enquiries"])
 
@@ -43,3 +43,22 @@ def list_enquiries(
 @router.get("/status-counts")
 def status_counts(db: DbSession, _tenant: CurrentTenant) -> dict[EnquiryStatus, int]:
     return service.status_counts(db)
+
+
+@router.get("/{enquiry_id}")
+def get_enquiry(enquiry_id: int, db: DbSession, _tenant: CurrentTenant) -> EnquiryDetail:
+    return service.get_enquiry_detail(db, enquiry_id)
+
+
+@router.post("/{enquiry_id}/status")
+def change_status(
+    enquiry_id: int,
+    change: StatusChange,
+    db: DbSession,
+    _tenant: CurrentTenant,
+    clock: CurrentClock,
+) -> EnquiryRead:
+    """Staff move an enquiry to an allowed next status (SPEC workflow)."""
+    updated = service.change_status(db, enquiry_id, change, clock=clock)
+    db.commit()
+    return updated

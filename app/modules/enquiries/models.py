@@ -17,6 +17,23 @@ class EnquiryStatus(StrEnum):
     CLOSED = "closed"
 
 
+# The status workflow from SPEC.md. Anything not listed here is refused.
+ALLOWED_TRANSITIONS: dict[EnquiryStatus, frozenset[EnquiryStatus]] = {
+    EnquiryStatus.NEW: frozenset({EnquiryStatus.IN_REVIEW, EnquiryStatus.CLOSED}),
+    EnquiryStatus.IN_REVIEW: frozenset(
+        {EnquiryStatus.AWAITING_CUSTOMER, EnquiryStatus.CONTACTED, EnquiryStatus.CLOSED}
+    ),
+    EnquiryStatus.AWAITING_CUSTOMER: frozenset(
+        {EnquiryStatus.IN_REVIEW, EnquiryStatus.CONTACTED, EnquiryStatus.CLOSED}
+    ),
+    EnquiryStatus.CONTACTED: frozenset(
+        {EnquiryStatus.AWAITING_CUSTOMER, EnquiryStatus.CONVERTED, EnquiryStatus.CLOSED}
+    ),
+    EnquiryStatus.CONVERTED: frozenset(),
+    EnquiryStatus.CLOSED: frozenset({EnquiryStatus.IN_REVIEW}),
+}
+
+
 class EnquiryChannel(StrEnum):
     WEB_FORM = "web_form"
     PHONE = "phone"

@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
@@ -47,3 +47,26 @@ class EnquiryRead(BaseModel):
     status: EnquiryStatus
     received_at: datetime
     status_changed_at: datetime
+
+
+class HistoryEntry(BaseModel):
+    occurred_at: datetime
+    action: str
+    actor: str
+    details: dict[str, Any]
+
+
+class EnquiryDetail(EnquiryRead):
+    """One enquiry in full, for staff: contact details, next statuses and history."""
+
+    customer_email: str | None
+    customer_phone: str | None
+    allowed_next: list[EnquiryStatus]
+    history: list[HistoryEntry]
+
+
+class StatusChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: EnquiryStatus
+    staff_id: int

@@ -34,7 +34,7 @@ One meaning per term, used the same way in code, docs and the UI. Terms marked *
 
 ## Enquiry status
 
-The transition table in code is the source of truth (it arrives with US-07, along with a test that this diagram matches it).
+The transition table in code (`ALLOWED_TRANSITIONS`) is the source of truth; `test_allowed_next_statuses` checks it against this table.
 
 ```mermaid
 stateDiagram-v2
