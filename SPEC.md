@@ -23,6 +23,7 @@ See `docs/delivery-roadmap.md` for phases and `docs/architecture.md` for structu
 | [enquiries](docs/spec/enquiries.md) | Status workflow, submission validation, inbox, detail page | US-01, US-02, US-04 to US-09 |
 | [customers](docs/spec/customers.md) | Returning-customer matching | US-03 |
 | [platform](docs/spec/platform.md) | Local setup, tenancy and privacy, audit trail | US-00, US-10, US-11, US-12 |
+| [assistant](docs/spec/assistant.md) | AI field suggestions, extraction eval set (Phase 1) | US-13 to US-16 |
 
 ## Story index
 
@@ -41,3 +42,7 @@ See `docs/delivery-roadmap.md` for phases and `docs/architecture.md` for structu
 | US-10 | Keep an audit trail | [platform](docs/spec/platform.md) | Partly done; rest Later |
 | US-11 | Work in the right business | [platform](docs/spec/platform.md) | Done |
 | US-12 | Keep each business's data private | [platform](docs/spec/platform.md) | Done (core), more with US-06/07 |
+| US-13 | Measure how well the AI extracts enquiry fields | [assistant](docs/spec/assistant.md) | Done (in review) |
+| US-14 | LLM gateway | [assistant](docs/spec/assistant.md) | Planned |
+| US-15 | Suggest fields for an enquiry | [assistant](docs/spec/assistant.md) | Planned |
+| US-16 | Accept, edit or reject a suggestion | [assistant](docs/spec/assistant.md) | Planned |

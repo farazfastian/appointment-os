@@ -25,7 +25,8 @@ LLM features (Phase 1 onward) are eval-first: labelled cases and a pass threshol
 | All tests | `uv run pytest` |
 | One test file | `uv run pytest tests/test_tenancy.py` |
 | Lint / format | `uv run ruff check .` / `uv run ruff format .` |
-| Types | `uv run mypy app` |
+| Types | `uv run mypy app evals` |
+| Extraction eval | `uv run python -m evals.run_extraction` |
 | Import boundaries | `uv run lint-imports` |
 | Git hooks | `uv run pre-commit install` |
 

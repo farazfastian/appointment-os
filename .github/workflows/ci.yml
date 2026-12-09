@@ -25,7 +25,7 @@ jobs:
       - name: Import boundaries
         run: uv run lint-imports
       - name: Types
-        run: uv run mypy app
+        run: uv run mypy app evals
       - name: Tests
         run: uv run pytest
       - name: Secret scan
