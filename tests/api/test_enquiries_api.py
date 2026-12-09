@@ -1,5 +1,8 @@
 """US-01, US-04 and US-11 at the API level."""
 
+from typing import Any
+
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import DENTAL, SALON, tenant
@@ -89,3 +92,33 @@ def test_requires_email_or_phone(client: TestClient) -> None:
     response = client.post("/api/v1/enquiries", headers=tenant(DENTAL), json=body)
     assert response.status_code == 422
     assert response.json()["error"] == "validation_error"
+
+
+@pytest.mark.parametrize(
+    ("change", "field"),
+    [
+        ({"email": "not-an-email"}, "email"),
+        ({"email": None, "phone": "12345"}, "phone"),
+        ({"email": None, "phone": "0300 abc 4567"}, "phone"),
+        ({"message": "too short"}, "message"),
+        ({"full_name": "A"}, "full_name"),
+    ],
+)
+def test_field_validation(client: TestClient, change: dict[str, Any], field: str) -> None:
+    response = client.post("/api/v1/enquiries", headers=tenant(DENTAL), json={**VALID, **change})
+    assert response.status_code == 422
+    body = response.json()
+    assert body["error"] == "validation_error"
+    assert list(body["fields"]) == [field]
+
+
+def test_accepts_formatted_phone(client: TestClient) -> None:
+    body = {**VALID, "email": None, "phone": "0300-123 4567"}
+    assert client.post("/api/v1/enquiries", headers=tenant(DENTAL), json=body).status_code == 201
+
+
+def test_rule_errors_name_the_field(client: TestClient) -> None:
+    body = {**VALID, "preferred_date": "2026-12-01"}
+    response = client.post("/api/v1/enquiries", headers=tenant(DENTAL), json=body)
+    assert response.status_code == 422
+    assert list(response.json()["fields"]) == ["preferred_date"]
