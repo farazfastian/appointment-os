@@ -33,6 +33,7 @@ The API runs on http://127.0.0.1:8000 (interactive docs at `/docs`), the UI on h
 - Public form for the dental clinic: `http://localhost:8501/Submit_Enquiry?business=bright-smile-dental`
 - Public form for the salon: `http://localhost:8501/Submit_Enquiry?business=glow-hair-studio`
 - Staff inbox: `http://localhost:8501/Staff_Inbox` (pick the business in the sidebar)
+- Enquiry detail: click **Open** on an inbox row, or go to `http://localhost:8501/Enquiry_Detail`
 
 Until Phase 6 adds login, the business and the staff member are chosen in the sidebar. This is a deliberate stand-in.
 

@@ -42,7 +42,7 @@ Closing requires a reason: no_response, not_suitable, duplicate, spam or other. 
 
 ## Slice 1 stories and acceptance criteria
 
-Each story is a GitHub Issue. Each Given/When/Then line names the test that proves it. State: **Done** (merged or in the open PR), **Planned**.
+Each story is a GitHub Issue. Each Given/When/Then line names the test that proves it. State: **Done** (merged or in the open PR), **Planned**, **Later** (deferred until after the AI phases; this is a learning POC, so only what Phase 1 needs is built now).
 
 ### US-00 Run the app locally with sample data (phase-0) · Done
 
@@ -76,32 +76,37 @@ Each story is a GitHub Issue. Each Given/When/Then line names the test that prov
 - Given several enquiries, when I open the inbox, then they are listed newest first. `test_list_enquiries_newest_first`
 - Given enquiries in several statuses, then the header shows the count for each status. `test_status_counts`
 
-### US-05 Filter the inbox · Planned
+### US-05 Filter the inbox · Later
 
 - Given mixed statuses, when I filter by `new`, then only new ones are returned. `test_filter_by_status`
 - Given mixed channels, when I filter by `phone`, then only phone ones are returned. `test_filter_by_channel`
 
-### US-06 Read an enquiry in full · Planned
+### US-06 Read an enquiry in full · Done
 
-- Given an enquiry that changed status twice, when I open it, then I see the customer and three history entries in order, each with actor and time. `test_enquiry_detail_includes_history`
+- Given an enquiry, when I open it, then I see the customer's name and contact details, the message and preferences. `test_enquiry_detail_shows_customer_and_message`
+- Given an enquiry that changed status twice, when I open it, then I see three history entries in order, each with actor and time. `test_enquiry_detail_includes_history`
 - Given an id that doesn't exist, or belongs to another business, then 404. `test_get_missing_enquiry_404`, `test_cross_tenant_get_404`
 
-### US-07 Move an enquiry through its workflow · Planned
+### US-07 Move an enquiry through its workflow · Done (slim)
 
 - Given an enquiry in `new`, when I move it to `in_review`, then its status and `status_changed_at` update. `test_change_status_allowed`
 - Given any status, then the control offers only the allowed next statuses. `test_allowed_next_statuses[...]`
+- Given a move not in the transition table, then 409 and nothing is written. `test_disallowed_change_409_and_nothing_written`
+- Given a staff id from another business, then 422 naming `staff_id`; given an enquiry of another business, then 404. `test_status_change_needs_staff_of_this_business`, `test_cross_tenant_status_change_404`
+- Each change writes one `enquiry.status_changed` audit event with `from`, `to` and the staff actor. `test_enquiry_detail_includes_history`
+- Not yet: close reasons and reopen notes (moved to US-08).
 
-### US-08 Stop invalid status changes · Planned
+### US-08 Stop invalid status changes · Later (the transition table itself is enforced by US-07)
 
 - Given every pair not in the transition table, when a change is attempted, then 409 and nothing is written. `test_disallowed_transitions[...]`
 - Close without a reason fails; reopen without a note fails; converted is terminal. `test_close_requires_reason`, `test_reopen_requires_note`, `test_converted_is_terminal`
 
-### US-09 Log a phone or walk-in enquiry · Planned
+### US-09 Log a phone or walk-in enquiry · Later
 
 - Given I act as Receptionist, when I log a phone enquiry, then it has channel `phone` and the audit actor is me. `test_staff_logged_enquiry_channel_and_actor`
 - Given the public form, when another channel is sent, then it is rejected. `test_public_form_forces_web_form`
 
-### US-10 Keep an audit trail · Partly done
+### US-10 Keep an audit trail · Partly done; rest Later
 
 - Given a new enquiry, then one `enquiry.created` event exists with the right actor. `test_create_writes_audit_event` (done)
 - Given a status change, then one `enquiry.status_changed` event records from, to, actor, note and reason. `test_status_change_writes_audit_event`

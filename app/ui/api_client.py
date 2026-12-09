@@ -66,3 +66,13 @@ class ApiClient:
 
     def status_counts(self, tenant: str) -> dict[str, int]:
         return dict(self._request("GET", "/api/v1/enquiries/status-counts", tenant=tenant))
+
+    def enquiry(self, tenant: str, enquiry_id: int) -> dict[str, Any]:
+        return dict(self._request("GET", f"/api/v1/enquiries/{enquiry_id}", tenant=tenant))
+
+    def change_status(
+        self, tenant: str, enquiry_id: int, *, status: str, staff_id: int
+    ) -> dict[str, Any]:
+        body = {"status": status, "staff_id": staff_id}
+        path = f"/api/v1/enquiries/{enquiry_id}/status"
+        return dict(self._request("POST", path, tenant=tenant, json=body))

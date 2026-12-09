@@ -40,3 +40,27 @@ def business_selector(api: ApiClient, *, from_link: bool) -> dict[str, Any]:
     )
     st.query_params["business"] = chosen
     return by_slug[chosen]
+
+
+STATUS_LABELS = {
+    "new": "New",
+    "in_review": "In review",
+    "awaiting_customer": "Awaiting customer",
+    "contacted": "Contacted",
+    "converted": "Converted",
+    "closed": "Closed",
+}
+
+
+def acting_as(api: ApiClient, tenant: str) -> int:
+    """Pick which staff member you are (stand-in for login until Phase 6)."""
+    staff = api.staff(tenant)
+    names = {s["id"]: s["display_name"] for s in staff}
+    chosen: int = st.sidebar.selectbox(
+        "Acting as",
+        list(names),
+        format_func=lambda staff_id: names[staff_id],
+        key=f"acting_as_{tenant}",
+        help="Stand-in for login until Phase 6.",
+    )
+    return chosen

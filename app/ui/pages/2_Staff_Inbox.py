@@ -2,29 +2,13 @@
 
 import streamlit as st
 
-from app.ui.common import business_selector, client
-
-STATUS_LABELS = {
-    "new": "New",
-    "in_review": "In review",
-    "awaiting_customer": "Awaiting customer",
-    "contacted": "Contacted",
-    "converted": "Converted",
-    "closed": "Closed",
-}
+from app.ui.common import STATUS_LABELS, acting_as, business_selector, client
 
 api = client()
 business = business_selector(api, from_link=False)
 tenant = business["slug"]
 
-staff = api.staff(tenant)
-st.sidebar.selectbox(
-    "Acting as",
-    [s["id"] for s in staff],
-    format_func=lambda staff_id: next(s["display_name"] for s in staff if s["id"] == staff_id),
-    key=f"acting_as_{tenant}",
-    help="Stand-in for login until Phase 6.",
-)
+acting_as(api, tenant)
 
 st.title(f"Inbox: {business['name']}")
 
@@ -41,6 +25,7 @@ else:
     st.dataframe(
         [
             {
+                "Open": f"Enquiry_Detail?business={tenant}&enquiry={e['id']}",
                 "Reference": e["reference"],
                 "Received": e["received_at"][:16].replace("T", " ") + " UTC",
                 "Customer": e["customer_name"],
@@ -53,4 +38,5 @@ else:
         ],
         hide_index=True,
         width="stretch",
+        column_config={"Open": st.column_config.LinkColumn("Open", display_text="Open")},
     )
