@@ -39,10 +39,12 @@ class OpenAICompatibleClient:
                 self.url, json=body, headers={"Authorization": f"Bearer {self._api_key}"}
             )
         except httpx.HTTPError as error:
-            raise LLMUnavailable(f"LLM request failed: {type(error).__name__}") from None
+            name = type(error).__name__
+            raise LLMUnavailable(f"LLM request failed: {name}", detail=name) from None
         if response.status_code != 200:
             # The body is not included: it can echo the request or the key.
-            raise LLMUnavailable(f"LLM provider returned HTTP {response.status_code}")
+            status = response.status_code
+            raise LLMUnavailable(f"LLM provider returned HTTP {status}", detail=f"http_{status}")
         return _parse(response)
 
 
@@ -51,9 +53,9 @@ def _parse(response: httpx.Response) -> LLMResponse:
         data = response.json()
         text = data["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError):
-        raise LLMBadResponse("LLM response had no message content") from None
+        raise LLMBadResponse("LLM response had no message content", detail="no_content") from None
     if not isinstance(text, str):
-        raise LLMBadResponse("LLM response had no message content")
+        raise LLMBadResponse("LLM response had no message content", detail="no_content")
     usage = data.get("usage") or {}
     return LLMResponse(
         text=text,

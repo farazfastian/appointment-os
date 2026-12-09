@@ -53,7 +53,7 @@ As the builder, I want one gateway for LLM calls that works with any OpenAI-comp
 
 As staff, I want to click **Suggest fields** on an enquiry and get the AI's suggested fields, so I don't have to work them out from free text. Issue #23.
 
-How it works: `POST /api/v1/enquiries/{id}/suggestion` with `staff_id` builds the request (`enquiries/extraction.py`), calls the model through `governance.call_llm`, checks the answer, and stores it as an `enquiry_suggestion` row with status `proposed`. The enquiry detail returns the latest suggestion and the outcome of each AI call. Prompt: `app/shared/llm/prompts/enquiry_extraction/v1.md`. The eval uses the same code: `uv run python -m evals.run_extraction --extractor llm [--model ...] [--prompt-version ...]`.
+How it works: `POST /api/v1/enquiries/{id}/suggestion` with `staff_id` builds the request (`enquiries/extraction.py`), calls the model through `governance.call_llm`, checks the answer, and stores it as an `enquiry_suggestion` row with status `proposed`. The enquiry detail returns the latest suggestion and the outcome of each AI call. Prompt: `app/shared/llm/prompts/enquiry_extraction/v1.md`. The eval uses the same code: `uv run python -m evals.run_extraction --extractor llm [--model ...] [--prompt-version ...] [--delay 5]` (use `--delay` to stay under free-tier rate limits).
 
 Injection handling (basic): the message is wrapped in `<customer_message>` tags and customer text can't open or close them; the prompt says text inside is data, never instructions, and asks for a flag; the JSON schema limits `service` to this business's services; our checks drop anything the schema can't enforce (unknown service, date outside the window); the AI can't write to the enquiry at all.
 
@@ -68,5 +68,6 @@ Injection handling (basic): the message is wrapped in `<customer_message>` tags 
 - Given the model is down or its answer fails our checks, then 502 `ai_unavailable`, no suggestion is stored, and the failed call stays in the log. `test_ai_failure_returns_502_and_keeps_the_call_log`
 - Given a staff id of another business, then 422 naming `staff_id`; given another business's enquiry, then 404; the model is not called in either case. `test_suggest_needs_staff_of_this_business`, `test_cross_tenant_suggest_404`
 - Given no `LLM_API_KEY`, then 503 `ai_not_configured`. `test_missing_key_means_ai_not_configured`
+- Given a failed call, then the 502 message and the call log give a short, safe reason (`http_404`, `ReadTimeout`, `no_content`, `invalid_output`), never the key or any text. `test_failure_reason_is_shown_and_logged[...]`, `test_http_error_detail_is_the_status_code`, `test_timeout_detail_is_the_error_type`, `test_bad_response_detail`
 - Given a model that answers with the labels, the eval's `llm` extractor passes, so the eval and the app share one path. `test_llm_extractor_scores_perfectly_when_the_model_answers_the_labels`
 ### US-16 Accept, edit or reject a suggestion · Planned (issue #24)

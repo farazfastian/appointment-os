@@ -43,7 +43,7 @@ def call_llm[T](
     started = timer()
     response: LLMResponse | None = None
 
-    def log(outcome: AIOutcome) -> None:
+    def log(outcome: AIOutcome, error: str | None = None) -> None:
         repository.insert_ai_interaction(
             session,
             AIInteraction(
@@ -58,21 +58,24 @@ def call_llm[T](
                 latency_ms=round((timer() - started) * 1000),
                 input_tokens=response.input_tokens if response else None,
                 output_tokens=response.output_tokens if response else None,
+                error=error,
             ),
         )
 
     try:
         response = client.complete(request)
         result = parse(response.text)
-    except LLMUnavailable:
-        log(AIOutcome.UNAVAILABLE)
+    except LLMUnavailable as error:
+        log(AIOutcome.UNAVAILABLE, error.detail or None)
         raise
-    except LLMBadResponse:
-        log(AIOutcome.BAD_RESPONSE)
+    except LLMBadResponse as error:
+        log(AIOutcome.BAD_RESPONSE, error.detail or None)
         raise
     except ValueError:  # pydantic's ValidationError is a ValueError
-        log(AIOutcome.INVALID_OUTPUT)
-        raise LLMBadResponse("LLM output did not match the expected schema") from None
+        log(AIOutcome.INVALID_OUTPUT, "invalid_output")
+        raise LLMBadResponse(
+            "LLM output did not match the expected schema", detail="invalid_output"
+        ) from None
     log(AIOutcome.OK)
     return result
 

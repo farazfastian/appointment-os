@@ -67,9 +67,10 @@ def suggest_fields(
             parse=parse,
             clock=clock,
         )
-    except LLMError:
+    except LLMError as error:
         raise AISuggestionFailed(
-            "The AI couldn't suggest fields right now. Try again, or fill them in yourself."
+            f"The AI couldn't suggest fields ({_reason(error.detail)}). "
+            "Try again, or fill them in yourself."
         ) from None
     model_name = recorder.model
 
@@ -117,3 +118,12 @@ class _ModelRecorder:
         response = self.client.complete(request)
         self.model = response.model
         return response
+
+
+def _reason(detail: str) -> str:
+    """A short reason staff can act on or pass to the builder. Never text or keys."""
+    if detail.startswith("http_"):
+        return f"provider returned HTTP {detail.removeprefix('http_')}"
+    if detail == "invalid_output":
+        return "invalid output from the model"
+    return detail or "unknown error"

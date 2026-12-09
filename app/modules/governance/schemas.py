@@ -67,3 +67,4 @@ class AIInteractionRead(BaseModel):
     latency_ms: int
     input_tokens: int | None
     output_tokens: int | None
+    error: str | None = None

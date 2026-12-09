@@ -1,7 +1,7 @@
 """Run the extraction eval and print the report.
 
     uv run python -m evals.run_extraction --extractor stub
-    uv run python -m evals.run_extraction --extractor llm [--model gemini-3.8-flash]
+    uv run python -m evals.run_extraction --extractor llm [--model gemini-3.8-flash] [--delay 5]
 
 `llm` calls the provider configured in .env (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY) with the
 same prompt, request and output checks as the app. Exits 1 when any pass bar is missed.
@@ -10,6 +10,7 @@ Prints case ids only, never message text.
 
 import argparse
 import sys
+import time
 from datetime import datetime
 
 from app.config import get_settings
@@ -43,9 +44,12 @@ class StubExtractor:
 class LLMExtractor:
     """The app's extraction path, minus the database: same prompt, request and checks."""
 
-    def __init__(self, client: LLMClient, prompt_version: str = PROMPT_VERSION) -> None:
+    def __init__(
+        self, client: LLMClient, prompt_version: str = PROMPT_VERSION, delay: float = 0.0
+    ) -> None:
         self.client = client
         self.prompt = load_prompt(PROMPT_NAME, prompt_version)
+        self.delay = delay  # seconds between calls, to stay under free-tier rate limits
 
     def extract(self, business: BusinessContext, received_at: datetime, message: str) -> Extraction:
         ctx = ExtractionContext(
@@ -54,11 +58,15 @@ class LLMExtractor:
             services=business.services,
             received_at=received_at,
         )
+        if self.delay:
+            time.sleep(self.delay)
         response = self.client.complete(build_request(self.prompt, ctx, message))
         return parse_extraction(response.text, ctx)
 
 
-def make_extractor(name: str, model: str | None, prompt_version: str) -> Extractor:
+def make_extractor(
+    name: str, model: str | None, prompt_version: str, delay: float = 0.0
+) -> Extractor:
     if name == "stub":
         return StubExtractor()
     settings = get_settings()
@@ -69,7 +77,7 @@ def make_extractor(name: str, model: str | None, prompt_version: str) -> Extract
         api_key=settings.llm_api_key,
         model=model or settings.llm_model,
     )
-    return LLMExtractor(client, prompt_version)
+    return LLMExtractor(client, prompt_version, delay)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -77,8 +85,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--extractor", choices=["stub", "llm"], default="stub")
     parser.add_argument("--model", help="override LLM_MODEL for this run")
     parser.add_argument("--prompt-version", default=PROMPT_VERSION)
+    parser.add_argument("--delay", type=float, default=0.0, help="seconds between calls")
     args = parser.parse_args(argv)
-    extractor = make_extractor(args.extractor, args.model, args.prompt_version)
+    extractor = make_extractor(args.extractor, args.model, args.prompt_version, args.delay)
     report = score(load_cases(), load_businesses(), extractor)
     print(format_report(report))
     return 0 if report.passed else 1

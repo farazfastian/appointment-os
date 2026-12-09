@@ -26,7 +26,14 @@ class LLMResponse(BaseModel):
 
 
 class LLMError(Exception):
-    """Base for gateway errors. Messages never include keys or message text."""
+    """Base for gateway errors. Messages never include keys or message text.
+
+    `detail` is a short, safe reason for logs and staff, such as "http_404" or "ReadTimeout".
+    """
+
+    def __init__(self, message: str, *, detail: str = "") -> None:
+        super().__init__(message)
+        self.detail = detail
 
 
 class LLMUnavailable(LLMError):
