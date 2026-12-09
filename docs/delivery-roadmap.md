@@ -20,9 +20,9 @@ Delivered as a walking skeleton first, then one small PR per story (see `SPEC.md
 | Step | Stories | State |
 | --- | --- | --- |
 | Walking skeleton | US-00, US-01, US-04, US-11, US-12 (core) | Done |
-| Validation | US-02 | In review |
-| Returning customers | US-03 | Next |
-| Filtering and detail | US-05, US-06 | Planned |
+| Validation | US-02 | Done |
+| Returning customers | US-03 | In review |
+| Filtering and detail | US-05, US-06 | Next |
 | Status workflow | US-07, US-08 | Planned |
 | Staff-logged enquiries | US-09 | Planned |
 | Audit trail views | US-10 | Planned |
@@ -38,6 +38,7 @@ The principle: lay the right foundation now, and add each practice in the phase 
 | CI, pre-commit, secret scanning, PR template | Now |
 | Lightweight BDD (Given/When/Then mirrored in test names) | Now |
 | Eval-driven development, prompt versioning, structured logs, full threat model, privacy doc | Phase 1 |
+| Split `SPEC.md` by module (`SPEC.md` becomes an index; `docs/spec/<module>.md` holds each module's rules and stories) | Start of Phase 1 |
 | Executable BDD (`pytest-bdd`), domain events, Alembic | Phase 2 |
 | RAG eval set with cross-tenant cases | Phase 3 |
 | Agent tool permissions and action log tests | Phase 4 |

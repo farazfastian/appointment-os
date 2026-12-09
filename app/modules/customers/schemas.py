@@ -8,3 +8,8 @@ class CustomerRead(BaseModel):
     full_name: str
     email: str | None
     phone: str | None
+
+
+class CustomerMatch(BaseModel):
+    customer: CustomerRead
+    created: bool

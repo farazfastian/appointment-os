@@ -1,6 +1,6 @@
 """Customers module: people who contact a business. Public interface below."""
 
-from .schemas import CustomerRead
-from .service import create_customer, get_customers
+from .schemas import CustomerMatch, CustomerRead
+from .service import find_or_create_customer, get_customers
 
-__all__ = ["CustomerRead", "create_customer", "get_customers"]
+__all__ = ["CustomerMatch", "CustomerRead", "find_or_create_customer", "get_customers"]
