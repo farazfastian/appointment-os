@@ -3,11 +3,17 @@
 Gemini, Groq, OpenRouter and Ollama all offer one, so a provider switch is a config change.
 """
 
+import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
 
 from .client import LLMBadResponse, LLMRequest, LLMResponse, LLMUnavailable
+
+# "Busy" answers (rate limit, overloaded) are worth a short retry; other errors are not.
+RETRY_STATUSES = frozenset({429, 503})
+RETRY_WAITS = (1.0, 2.0)  # seconds before attempts 2 and 3
 
 
 class OpenAICompatibleClient:
@@ -19,6 +25,7 @@ class OpenAICompatibleClient:
         model: str,
         reasoning_effort: str | None = None,
         http: httpx.Client | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model = model
@@ -27,6 +34,7 @@ class OpenAICompatibleClient:
         self.reasoning_effort = reasoning_effort
         self._api_key = api_key
         self._http = http or httpx.Client(timeout=60.0)
+        self._sleep = sleep
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         body: dict[str, Any] = {
@@ -45,18 +53,26 @@ class OpenAICompatibleClient:
                 "type": "json_schema",
                 "json_schema": {"name": request.schema_name, "schema": request.json_schema},
             }
-        try:
-            response = self._http.post(
-                self.url, json=body, headers={"Authorization": f"Bearer {self._api_key}"}
-            )
-        except httpx.HTTPError as error:
-            name = type(error).__name__
-            raise LLMUnavailable(f"LLM request failed: {name}", detail=name) from None
+        response = self._post(body)
+        for wait in RETRY_WAITS:
+            if response.status_code not in RETRY_STATUSES:
+                break
+            self._sleep(wait)
+            response = self._post(body)
         if response.status_code != 200:
             # The body is not included: it can echo the request or the key.
             status = response.status_code
             raise LLMUnavailable(f"LLM provider returned HTTP {status}", detail=f"http_{status}")
         return _parse(response)
+
+    def _post(self, body: dict[str, Any]) -> httpx.Response:
+        try:
+            return self._http.post(
+                self.url, json=body, headers={"Authorization": f"Bearer {self._api_key}"}
+            )
+        except httpx.HTTPError as error:
+            name = type(error).__name__
+            raise LLMUnavailable(f"LLM request failed: {name}", detail=name) from None
 
 
 def _parse(response: httpx.Response) -> LLMResponse:
