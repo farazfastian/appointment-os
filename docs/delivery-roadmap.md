@@ -24,7 +24,8 @@ Delivered as a walking skeleton first, then one small PR per story (see `SPEC.md
 | Returning customers | US-03 | Done |
 | Enquiry detail and basic status change | US-06, US-07 (slim) | Done |
 | SPEC split by module | | Done |
-| Next: Phase 1, Enquiry + LLM | | Next |
+| Phase 1: extraction eval set | US-13 | In review |
+| Phase 1: LLM gateway, suggest fields, accept/edit/reject | US-14, US-15, US-16 | Next |
 
 **Later** (deferred on 2026-12-09: this is a learning POC, so only what the AI phases need is built now): inbox filters (US-05), close reasons and reopen notes (US-08), staff-logged phone and walk-in enquiries (US-09), audit trail views and the remaining audit tests (US-10).
 
