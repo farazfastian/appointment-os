@@ -7,8 +7,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.modules.business.models import Business
+from app.modules.customers import find_or_create_customer
 from app.modules.customers.models import Customer
 from app.modules.enquiries.models import Enquiry
+from app.modules.governance import Actor
+from app.shared.clock import FixedClock
 from app.shared.db import Base
 from app.shared.tenancy import CrossTenantWrite, MissingTenant, TenantScoped, set_tenant
 
@@ -113,3 +116,26 @@ def test_same_email_two_tenants_two_customers(
     a = client.post("/api/v1/enquiries", headers=tenant(DENTAL), json=body).json()
     b = client.post("/api/v1/enquiries", headers=tenant(SALON), json=body).json()
     assert a["customer_id"] != b["customer_id"]
+
+
+def test_customer_matching_stays_within_business(
+    session_factory: sessionmaker[Session], dental_id: int, salon_id: int, clock: FixedClock
+) -> None:
+    def find(business_id: int) -> tuple[int, bool]:
+        with session_factory() as session:
+            set_tenant(session, business_id)
+            match = find_or_create_customer(
+                session,
+                full_name="Test Shared",
+                email="shared@example.com",
+                phone="+923001234567",
+                actor=Actor.customer(),
+                clock=clock,
+            )
+            session.commit()
+            return match.customer.id, match.created
+
+    dental_customer, _ = find(dental_id)
+    salon_customer, salon_created = find(salon_id)
+    assert salon_created
+    assert salon_customer != dental_customer
