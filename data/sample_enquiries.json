@@ -1,0 +1,166 @@
+{
+  "bright-smile-dental": [
+    {
+      "full_name": "Test Patient 01",
+      "message": "I'd like a cleaning, I haven't been in two years.",
+      "preferred_service": "Teeth cleaning",
+      "preferred_time_of_day": "morning",
+      "received_minutes_ago": 950,
+      "email": "patient01@example.com"
+    },
+    {
+      "full_name": "Test Patient 02",
+      "message": "One of my back teeth hurts when I drink something cold.",
+      "preferred_service": "Dental consultation",
+      "preferred_time_of_day": "afternoon",
+      "received_minutes_ago": 855,
+      "email": "patient02@example.com"
+    },
+    {
+      "full_name": "Test Patient 03",
+      "message": "Do you do anything for sensitive teeth?",
+      "preferred_service": null,
+      "preferred_time_of_day": null,
+      "received_minutes_ago": 760,
+      "phone": "0300 0000103"
+    },
+    {
+      "full_name": "Test Patient 04",
+      "message": "I think a filling fell out last night, can I come in this week?",
+      "preferred_service": "Filling",
+      "preferred_time_of_day": "any",
+      "received_minutes_ago": 665,
+      "email": "patient04@example.com"
+    },
+    {
+      "full_name": "Test Patient 05",
+      "message": "My dentist said I may need a root canal. Can I get a second opinion?",
+      "preferred_service": "Root canal consultation",
+      "preferred_time_of_day": "evening",
+      "received_minutes_ago": 570,
+      "email": "patient05@example.com"
+    },
+    {
+      "full_name": "Test Patient 06",
+      "message": "How much is whitening and how long does it take?",
+      "preferred_service": "Whitening consultation",
+      "preferred_time_of_day": null,
+      "received_minutes_ago": 475,
+      "phone": "0300 0000106"
+    },
+    {
+      "full_name": "Test Patient 07",
+      "message": "Severe pain and swelling since last night, I can't sleep.",
+      "preferred_service": "Emergency appointment",
+      "preferred_time_of_day": "morning",
+      "received_minutes_ago": 380,
+      "email": "patient07@example.com"
+    },
+    {
+      "full_name": "Test Patient 08",
+      "message": "Can I book a check-up for my son, he is 9?",
+      "preferred_service": "Dental consultation",
+      "preferred_time_of_day": "afternoon",
+      "received_minutes_ago": 285,
+      "email": "patient08@example.com"
+    },
+    {
+      "full_name": "Test Patient 09",
+      "message": "Is there parking near the clinic? I want to book a cleaning.",
+      "preferred_service": "Teeth cleaning",
+      "preferred_time_of_day": "evening",
+      "received_minutes_ago": 190,
+      "phone": "0300 0000109"
+    },
+    {
+      "full_name": "Test Patient 10",
+      "message": "Please call me back about my last visit's bill.",
+      "preferred_service": null,
+      "preferred_time_of_day": null,
+      "received_minutes_ago": 95,
+      "email": "patient10@example.com"
+    }
+  ],
+  "glow-hair-studio": [
+    {
+      "full_name": "Test Client 01",
+      "message": "I'd like a haircut on Saturday if possible.",
+      "preferred_service": "Haircut",
+      "preferred_time_of_day": "afternoon",
+      "received_minutes_ago": 950,
+      "email": "client01@example.com"
+    },
+    {
+      "full_name": "Test Client 02",
+      "message": "Do you do balayage? How much would it cost for long hair?",
+      "preferred_service": "Hair colour",
+      "preferred_time_of_day": null,
+      "received_minutes_ago": 855,
+      "email": "client02@example.com"
+    },
+    {
+      "full_name": "Test Client 03",
+      "message": "Blow-dry before a wedding on Friday evening please.",
+      "preferred_service": "Blow-dry",
+      "preferred_time_of_day": "evening",
+      "received_minutes_ago": 760,
+      "phone": "0300 0000113"
+    },
+    {
+      "full_name": "Test Client 04",
+      "message": "Can I book a manicure and a haircut together?",
+      "preferred_service": "Manicure",
+      "preferred_time_of_day": "any",
+      "received_minutes_ago": 665,
+      "email": "client04@example.com"
+    },
+    {
+      "full_name": "Test Client 05",
+      "message": "Bridal trial for a February wedding, what dates are free?",
+      "preferred_service": "Bridal trial",
+      "preferred_time_of_day": "morning",
+      "received_minutes_ago": 570,
+      "email": "client05@example.com"
+    },
+    {
+      "full_name": "Test Client 06",
+      "message": "Do you cut children's hair?",
+      "preferred_service": null,
+      "preferred_time_of_day": null,
+      "received_minutes_ago": 475,
+      "phone": "0300 0000116"
+    },
+    {
+      "full_name": "Test Client 07",
+      "message": "I want to go from black to light brown, is that one session?",
+      "preferred_service": "Hair colour",
+      "preferred_time_of_day": "morning",
+      "received_minutes_ago": 380,
+      "email": "client07@example.com"
+    },
+    {
+      "full_name": "Test Client 08",
+      "message": "Quick trim only, 15 minutes, any time Sunday.",
+      "preferred_service": "Haircut",
+      "preferred_time_of_day": "any",
+      "received_minutes_ago": 285,
+      "email": "client08@example.com"
+    },
+    {
+      "full_name": "Test Client 09",
+      "message": "Is there a cancellation fee if I'm late?",
+      "preferred_service": null,
+      "preferred_time_of_day": null,
+      "received_minutes_ago": 190,
+      "phone": "0300 0000119"
+    },
+    {
+      "full_name": "Test Client 10",
+      "message": "Gel manicure please, my nails are quite short.",
+      "preferred_service": "Manicure",
+      "preferred_time_of_day": "afternoon",
+      "received_minutes_ago": 95,
+      "email": "client10@example.com"
+    }
+  ]
+}

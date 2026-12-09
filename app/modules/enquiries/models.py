@@ -1,0 +1,60 @@
+from datetime import date, datetime
+from enum import StrEnum
+
+from sqlalchemy import Date, ForeignKeyConstraint, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.shared.db import Base, TimestampMixin, UTCDateTime
+from app.shared.tenancy import TenantScoped
+
+
+class EnquiryStatus(StrEnum):
+    NEW = "new"
+    IN_REVIEW = "in_review"
+    AWAITING_CUSTOMER = "awaiting_customer"
+    CONTACTED = "contacted"
+    CONVERTED = "converted"
+    CLOSED = "closed"
+
+
+class EnquiryChannel(StrEnum):
+    WEB_FORM = "web_form"
+    PHONE = "phone"
+    EMAIL = "email"
+    WALK_IN = "walk_in"
+
+
+class TimeOfDay(StrEnum):
+    MORNING = "morning"
+    AFTERNOON = "afternoon"
+    EVENING = "evening"
+    ANY = "any"
+
+
+class Enquiry(TenantScoped, TimestampMixin, Base):
+    __tablename__ = "enquiry"
+    __table_args__ = (
+        UniqueConstraint("business_id", "id"),
+        # Composite keys: the database itself refuses links across tenants (ADR-0006).
+        ForeignKeyConstraint(
+            ["business_id", "customer_id"], ["customer.business_id", "customer.id"]
+        ),
+        ForeignKeyConstraint(
+            ["business_id", "preferred_service_id"], ["service.business_id", "service.id"]
+        ),
+        ForeignKeyConstraint(
+            ["business_id", "assigned_staff_id"], ["staff_member.business_id", "staff_member.id"]
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(Integer)
+    channel: Mapped[str] = mapped_column(String(20))
+    message: Mapped[str] = mapped_column(Text)
+    preferred_service_id: Mapped[int | None] = mapped_column(Integer)
+    preferred_date: Mapped[date | None] = mapped_column(Date)
+    preferred_time_of_day: Mapped[str | None] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(30), default=EnquiryStatus.NEW.value, index=True)
+    assigned_staff_id: Mapped[int | None] = mapped_column(Integer)
+    received_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    status_changed_at: Mapped[datetime] = mapped_column(UTCDateTime())

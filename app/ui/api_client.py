@@ -1,0 +1,68 @@
+"""The only place the UI talks to the backend (ADR-0003). No database or module imports here."""
+
+from dataclasses import dataclass
+from typing import Any
+
+import httpx
+
+from app.config import get_settings
+
+
+class BackendUnavailable(Exception):
+    """The API isn't running or can't be reached."""
+
+
+@dataclass
+class ApiError(Exception):
+    status_code: int
+    code: str
+    message: str
+    fields: dict[str, str]
+
+
+class ApiClient:
+    def __init__(self, base_url: str | None = None, *, timeout: float = 5.0) -> None:
+        self._base_url = base_url or get_settings().api_base_url
+        self._timeout = timeout
+
+    def _request(
+        self, method: str, path: str, *, tenant: str | None = None, json: Any = None
+    ) -> Any:
+        headers = {"X-Tenant": tenant} if tenant else {}
+        try:
+            response = httpx.request(
+                method,
+                f"{self._base_url}{path}",
+                headers=headers,
+                json=json,
+                timeout=self._timeout,
+            )
+        except httpx.TransportError as exc:
+            raise BackendUnavailable(str(exc)) from exc
+        if response.is_error:
+            body = response.json() if response.content else {}
+            raise ApiError(
+                status_code=response.status_code,
+                code=body.get("error", "error"),
+                message=body.get("message", "Something went wrong."),
+                fields=body.get("fields", {}),
+            )
+        return response.json()
+
+    def businesses(self) -> list[dict[str, Any]]:
+        return list(self._request("GET", "/api/v1/businesses"))
+
+    def services(self, tenant: str) -> list[dict[str, Any]]:
+        return list(self._request("GET", "/api/v1/services", tenant=tenant))
+
+    def staff(self, tenant: str) -> list[dict[str, Any]]:
+        return list(self._request("GET", "/api/v1/staff", tenant=tenant))
+
+    def submit_enquiry(self, tenant: str, payload: dict[str, Any]) -> dict[str, Any]:
+        return dict(self._request("POST", "/api/v1/enquiries", tenant=tenant, json=payload))
+
+    def enquiries(self, tenant: str) -> list[dict[str, Any]]:
+        return list(self._request("GET", "/api/v1/enquiries", tenant=tenant))
+
+    def status_counts(self, tenant: str) -> dict[str, int]:
+        return dict(self._request("GET", "/api/v1/enquiries/status-counts", tenant=tenant))
