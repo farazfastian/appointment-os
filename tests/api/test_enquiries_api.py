@@ -122,3 +122,10 @@ def test_rule_errors_name_the_field(client: TestClient) -> None:
     response = client.post("/api/v1/enquiries", headers=tenant(DENTAL), json=body)
     assert response.status_code == 422
     assert list(response.json()["fields"]) == ["preferred_date"]
+
+
+def test_returning_customer_links_enquiries(client: TestClient) -> None:
+    first = client.post("/api/v1/enquiries", headers=tenant(DENTAL), json=VALID).json()
+    again = {**VALID, "email": VALID["email"].upper()}
+    second = client.post("/api/v1/enquiries", headers=tenant(DENTAL), json=again).json()
+    assert second["customer_id"] == first["customer_id"]

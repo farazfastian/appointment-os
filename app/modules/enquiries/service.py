@@ -38,9 +38,14 @@ def create_enquiry(
     clock: Clock,
 ) -> EnquiryRead:
     _check_rules(session, data, clock)
-    customer = customers.create_customer(
-        session, full_name=data.full_name, email=data.email, phone=data.phone
-    )
+    customer = customers.find_or_create_customer(
+        session,
+        full_name=data.full_name,
+        email=data.email,
+        phone=data.phone,
+        actor=actor,
+        clock=clock,
+    ).customer
     now = clock.now()
     enquiry = repository.insert(
         session,

@@ -19,7 +19,7 @@ One meaning per term, used the same way in code, docs and the UI. Terms marked *
 | Transition | A move from one enquiry status to another. Only those in the transition table are allowed. | `ALLOWED_TRANSITIONS` (US-07) |
 | Converted | Terminal status: the enquiry led to a booked appointment. | `EnquiryStatus.CONVERTED` |
 | Close reason | Why an enquiry was closed without converting: no_response, not_suitable, duplicate, spam, other. | `CloseReason` (US-08) |
-| Customer matching | Linking a new enquiry to an existing customer of the same business by exact email, or by normalised phone plus matching name. | US-03 |
+| Customer matching | Linking a new enquiry to an existing customer of the same business by email ignoring case, or by normalised phone plus the same name ignoring case and spacing. A match leaves the customer's details unchanged. | US-03 |
 | Actor | Who did something: a customer, a staff member, the system, or (from Phase 1) the AI. | `Actor`, `ActorType` |
 | Acting as | The Slice 1 stand-in for login: the staff member chosen in the inbox sidebar. Replaced by auth in Phase 6. | UI only |
 | Audit event | An append-only record of something that happened: who, what, to which record, when, with details. | `AuditEvent` |

@@ -62,11 +62,14 @@ Each story is a GitHub Issue. Each Given/When/Then line names the test that prov
 - Given a preferred date in the past or more than 180 days ahead, then it is rejected; "today" is the business's date, not UTC. `test_preferred_date_window`, `test_preferred_date_uses_business_timezone`, `test_rule_errors_name_the_field`
 - Given an inactive, unknown or other business's service id, then it is rejected. `test_rejects_unknown_service`, `test_rejects_inactive_service`, `test_rejects_other_business_service`
 
-### US-03 Recognise a returning customer · Planned
+### US-03 Recognise a returning customer · Done
 
 - Given a customer with `a@example.com`, when an enquiry arrives with `A@Example.com`, then it links to that customer. `test_match_by_email_case_insensitive`
 - Given no email match but the same phone in another format and the same name, then it links by phone; given the same phone but a different name, then a new customer is created. `test_match_by_phone_and_name`, `test_same_phone_different_name_creates_customer`
 - Given no match, then a new customer is created. `test_creates_customer_when_no_match`
+- Given a match, then the customer's stored details are not changed by the new enquiry. `test_matched_customer_details_not_overwritten`
+- Given the same email in another business, then a new customer is created; matching never crosses businesses. `test_customer_matching_stays_within_business`
+- Given a match or a new customer, then the audit trail records `customer.matched` (with `matched_by`) or `customer.created`, with no names or contacts. `test_match_is_audited_without_personal_data`
 
 ### US-04 See new enquiries in the inbox · Done
 
