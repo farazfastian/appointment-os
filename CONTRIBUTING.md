@@ -2,7 +2,7 @@
 
 ## How work flows
 
-1. **Story.** Each piece of work is a GitHub Issue written as a user story with Given/When/Then acceptance criteria (see SPEC.md).
+1. **Story.** Each piece of work is a GitHub Issue written as a user story with Given/When/Then acceptance criteria (see SPEC.md and `docs/spec/`).
 2. **Plan.** The plan is approved before any code is written.
 3. **Branch.** `feat/US-07-status-change` (or `fix/`, `docs/`, `chore/`), short-lived, from `main`.
 4. **Test-first.** Failing tests from the acceptance criteria, then code, then refactor.
@@ -20,6 +20,6 @@
 - Approved scope implemented, nothing more.
 - Tests written first and passing; ruff, mypy and import-linter clean.
 - The behaviour can be demonstrated (a journey step works).
-- SPEC.md, ADRs and docs updated in the same PR.
+- The module spec (`docs/spec/`), ADRs and docs updated in the same PR.
 - Security, tenancy and audit considered.
 - Merged to `main`.
