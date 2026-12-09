@@ -87,4 +87,4 @@ class ApiClient:
         """Ask the AI for a suggestion. Slower than other calls, so it gets a longer timeout."""
         path = f"/api/v1/enquiries/{enquiry_id}/suggestion"
         body = {"staff_id": staff_id}
-        return dict(self._request("POST", path, tenant=tenant, json=body, timeout=45.0))
+        return dict(self._request("POST", path, tenant=tenant, json=body, timeout=90.0))

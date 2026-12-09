@@ -12,12 +12,21 @@ from .client import LLMBadResponse, LLMRequest, LLMResponse, LLMUnavailable
 
 class OpenAICompatibleClient:
     def __init__(
-        self, *, base_url: str, api_key: str, model: str, http: httpx.Client | None = None
+        self,
+        *,
+        base_url: str,
+        api_key: str,
+        model: str,
+        reasoning_effort: str | None = None,
+        http: httpx.Client | None = None,
     ) -> None:
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model = model
+        # Thinking models (e.g. Gemini 3 Flash) are slow at their default effort; extraction
+        # needs little reasoning, so "low" or "minimal" keeps calls fast.
+        self.reasoning_effort = reasoning_effort
         self._api_key = api_key
-        self._http = http or httpx.Client(timeout=30.0)
+        self._http = http or httpx.Client(timeout=60.0)
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         body: dict[str, Any] = {
@@ -29,6 +38,8 @@ class OpenAICompatibleClient:
                 {"role": "user", "content": request.user},
             ],
         }
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
         if request.json_schema is not None:
             body["response_format"] = {
                 "type": "json_schema",

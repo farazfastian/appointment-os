@@ -76,6 +76,7 @@ def make_extractor(
         base_url=settings.llm_base_url,
         api_key=settings.llm_api_key,
         model=model or settings.llm_model,
+        reasoning_effort=settings.llm_reasoning_effort,
     )
     return LLMExtractor(client, prompt_version, delay)
 

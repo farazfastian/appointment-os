@@ -73,12 +73,21 @@ class AINotConfigured(DomainError):
 
 
 @lru_cache
-def _llm_client(base_url: str, api_key: str, model: str) -> OpenAICompatibleClient:
-    return OpenAICompatibleClient(base_url=base_url, api_key=api_key, model=model)
+def _llm_client(
+    base_url: str, api_key: str, model: str, reasoning_effort: str | None
+) -> OpenAICompatibleClient:
+    return OpenAICompatibleClient(
+        base_url=base_url, api_key=api_key, model=model, reasoning_effort=reasoning_effort
+    )
 
 
 def get_llm_client(settings: Annotated[Settings, Depends(get_settings)]) -> LLMClient:
     """The configured LLM provider (ADR-0007). Tests override this with a fake client."""
     if not settings.llm_api_key:
         raise AINotConfigured("AI suggestions are off: set LLM_API_KEY in .env (see .env.example).")
-    return _llm_client(settings.llm_base_url, settings.llm_api_key, settings.llm_model)
+    return _llm_client(
+        settings.llm_base_url,
+        settings.llm_api_key,
+        settings.llm_model,
+        settings.llm_reasoning_effort,
+    )
