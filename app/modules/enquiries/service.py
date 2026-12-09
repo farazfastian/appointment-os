@@ -4,6 +4,9 @@ Callers own the transaction: services flush but never commit, so an enquiry and 
 audit event are saved together or not at all.
 """
 
+from datetime import date, timedelta
+from zoneinfo import ZoneInfo
+
 from sqlalchemy.orm import Session
 
 from app.modules import business, customers
@@ -15,10 +18,15 @@ from . import repository
 from .models import Enquiry, EnquiryChannel, EnquiryStatus, TimeOfDay
 from .schemas import EnquiryCreate, EnquiryRead
 
+MAX_DAYS_AHEAD = 180
+
 
 class InvalidEnquiry(DomainError):
     status_code = 422
     code = "validation_error"
+
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__(message, fields={field: message})
 
 
 def create_enquiry(
@@ -29,10 +37,7 @@ def create_enquiry(
     actor: Actor,
     clock: Clock,
 ) -> EnquiryRead:
-    service_id = data.preferred_service_id
-    if service_id is not None and business.get_service(session, service_id) is None:
-        raise InvalidEnquiry("That service isn't offered by this business.")
-
+    _check_rules(session, data, clock)
     customer = customers.create_customer(
         session, full_name=data.full_name, email=data.email, phone=data.phone
     )
@@ -63,6 +68,26 @@ def create_enquiry(
         details={"channel": channel.value},
     )
     return _to_read([enquiry], session)[0]
+
+
+def _check_rules(session: Session, data: EnquiryCreate, clock: Clock) -> None:
+    """Rules that need the business or the clock, so they can't live on the schema."""
+    service_id = data.preferred_service_id
+    if service_id is not None and business.get_active_service(session, service_id) is None:
+        raise InvalidEnquiry("preferred_service_id", "That service isn't offered by this business.")
+    if data.preferred_date is not None:
+        today = _business_today(session, clock)
+        if data.preferred_date < today:
+            raise InvalidEnquiry("preferred_date", "Choose today or a later date.")
+        if data.preferred_date > today + timedelta(days=MAX_DAYS_AHEAD):
+            raise InvalidEnquiry(
+                "preferred_date", f"Choose a date within the next {MAX_DAYS_AHEAD} days."
+            )
+
+
+def _business_today(session: Session, clock: Clock) -> date:
+    timezone = ZoneInfo(business.current_business(session).timezone)
+    return clock.now().astimezone(timezone).date()
 
 
 def list_enquiries(session: Session, *, limit: int = 100, offset: int = 0) -> list[EnquiryRead]:

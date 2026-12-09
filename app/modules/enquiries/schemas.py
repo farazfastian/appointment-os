@@ -1,7 +1,9 @@
 from datetime import date, datetime
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+from app.shared.phone import normalise_phone
 
 from .models import EnquiryChannel, EnquiryStatus, TimeOfDay
 
@@ -13,11 +15,16 @@ class EnquiryCreate(BaseModel):
 
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr | None = None
-    phone: str | None = Field(default=None, max_length=20)
+    phone: str | None = Field(default=None, max_length=25)
     message: str = Field(min_length=10, max_length=2000)
     preferred_service_id: int | None = None
     preferred_date: date | None = None
     preferred_time_of_day: TimeOfDay | None = None
+
+    @field_validator("phone")
+    @classmethod
+    def clean_phone(cls, value: str | None) -> str | None:
+        return normalise_phone(value) if value else None
 
     @model_validator(mode="after")
     def require_contact(self) -> Self:
