@@ -19,9 +19,9 @@ Delivered as a walking skeleton first, then one small PR per story (see `SPEC.md
 
 | Step | Stories | State |
 | --- | --- | --- |
-| Walking skeleton | US-00, US-01, US-04, US-11, US-12 (core) | In review |
-| Validation | US-02 | Next |
-| Returning customers | US-03 | Planned |
+| Walking skeleton | US-00, US-01, US-04, US-11, US-12 (core) | Done |
+| Validation | US-02 | In review |
+| Returning customers | US-03 | Next |
 | Filtering and detail | US-05, US-06 | Planned |
 | Status workflow | US-07, US-08 | Planned |
 | Staff-logged enquiries | US-09 | Planned |

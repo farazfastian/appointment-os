@@ -14,6 +14,10 @@ def business_by_slug(session: Session, slug: str) -> Business | None:
     return session.scalars(select(Business).where(Business.slug == slug)).first()
 
 
+def business_by_id(session: Session, business_id: int) -> Business | None:
+    return session.get(Business, business_id)
+
+
 def active_services(session: Session) -> list[Service]:
     return list(session.scalars(select(Service).where(Service.is_active).order_by(Service.name)))
 

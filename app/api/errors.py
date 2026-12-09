@@ -11,9 +11,10 @@ from app.shared.errors import DomainError
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def domain_error(_request: Request, exc: DomainError) -> JSONResponse:
-        return JSONResponse(
-            status_code=exc.status_code, content={"error": exc.code, "message": exc.message}
-        )
+        content: dict[str, object] = {"error": exc.code, "message": exc.message}
+        if exc.fields:
+            content["fields"] = exc.fields
+        return JSONResponse(status_code=exc.status_code, content=content)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
