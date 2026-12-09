@@ -19,7 +19,7 @@ The AI sees only the business name, timezone, service list, arrival time and the
 
 Each story is a GitHub Issue. Each Given/When/Then line names the test that proves it.
 
-### US-13 Measure how well the AI extracts enquiry fields · Done (in review)
+### US-13 Measure how well the AI extracts enquiry fields · Done
 
 As the builder, I want a labelled set of enquiries and a script that scores answers against it, so I know whether a prompt or model is good enough before staff rely on it.
 
@@ -36,6 +36,18 @@ Eval set: `evals/extraction/cases.jsonl`, 30 synthetic cases across both busines
 - Given expected "any" and answer none for time of day, then it counts as correct. `test_time_of_day_any_and_none_are_equivalent`
 - The report shows scores, bars and failing case ids, never message text. `test_report_shows_scores_and_failing_ids`
 
-### US-14 LLM gateway · Planned
+### US-14 Call any LLM provider through one logged gateway · Done (in review)
+
+As the builder, I want one gateway for LLM calls that works with any OpenAI-compatible provider and logs every call, so I can switch models by config, test without a real model, and see what each call cost. Decision: ADR-0007.
+
+- Given the fake client with scripted answers, when it is called, then it returns them in order, raises scripted errors, and records each request. `test_fake_client_returns_scripted_answers_and_records_requests`
+- Given a request, when the HTTP client calls the provider, then it posts system and user messages, temperature 0 and the JSON schema to `<base>/chat/completions` with a bearer key, and returns text, model and token counts. `test_http_client_sends_schema_and_parses_usage`
+- Given an HTTP error or a timeout, then `LLMUnavailable` is raised, and its message never contains the key. `test_http_error_raises_unavailable_without_leaking_key[...]`, `test_timeout_raises_unavailable`
+- Given a 200 response without usable content, then `LLMBadResponse` is raised. `test_malformed_body_raises_bad_response[...]`
+- Given a prompt name and version, then the matching file is loaded; an unknown version raises. `test_load_prompt_by_name_and_version`, `test_load_unknown_prompt_version_raises`
+- Given a successful call through `call_llm`, then one `AIInteraction` records purpose, entity, model, prompt name and version, outcome `ok`, latency and tokens. `test_successful_call_is_logged`
+- Given the provider is down, returns junk, or returns output that fails the schema, then the call is logged as `unavailable`, `bad_response` or `invalid_output` and an error is raised. `test_failed_call_is_logged_and_raises[...]`
+- The log never holds names, contacts, message text, model output or prompt text. `test_log_holds_no_message_text`
+- Interactions logged for one business are not visible to another. `test_interactions_stay_within_business`
 ### US-15 Suggest fields for an enquiry · Planned
 ### US-16 Accept, edit or reject a suggestion · Planned

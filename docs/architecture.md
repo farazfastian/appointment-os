@@ -11,7 +11,7 @@ flowchart LR
     form -->|HTTP + X-Tenant| api[FastAPI backend]
     inbox -->|HTTP + X-Tenant| api
     api --> db[(SQLite)]
-    api -. Phase 1 .-> llm[LLM API]
+    api -->|OpenAI-compatible HTTP, ADR-0007| llm[LLM provider: Gemini free tier]
 ```
 
 ## Layers inside the backend
@@ -22,7 +22,7 @@ flowchart LR
 | HTTP | `app/main.py`, `app/api/`, each module's `api.py` | Resolves the tenant, opens one session per request, commits writes, maps errors to one format |
 | Business logic | each module's `service.py` | Flushes, never commits; returns Pydantic schemas, never ORM objects |
 | Data access | each module's `repository.py` | The only code that queries tables; never filters by tenant by hand |
-| Infrastructure | `app/shared/` | Database, tenancy hooks, clock, errors; imports no module |
+| Infrastructure | `app/shared/` | Database, tenancy hooks, clock, errors, LLM gateway (`llm/`); imports no module |
 
 ## Modules
 
@@ -31,7 +31,7 @@ flowchart LR
 | `enquiries` | Capture, inbox, status workflow | `create_enquiry`, `list_enquiries`, `status_counts`, schemas and enums | `enquiry` | customers, business, governance |
 | `customers` | People who contact a business | `create_customer`, `get_customers`, `CustomerRead` | `customer` | governance |
 | `business` | Tenants, services, staff | `get_active_business_by_slug`, `list_services`, `get_service`, `list_staff`, schemas | `business`, `service`, `staff_member` | governance |
-| `governance` | Append-only audit trail | `record_audit_event`, `list_events_for`, `Actor` | `audit_event` | nothing |
+| `governance` | Append-only audit trail and LLM call log | `record_audit_event`, `list_events_for`, `Actor`, `call_llm`, `list_ai_interactions_for` | `audit_event`, `ai_interaction` | nothing (uses `app/shared/llm`) |
 
 ```mermaid
 flowchart LR
