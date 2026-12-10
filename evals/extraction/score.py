@@ -11,6 +11,8 @@ from evals.extraction.cases import BusinessContext
 from evals.extraction.schema import EvalCase, Extraction
 
 SCORED_FIELDS = ("service", "urgency", "preferred_date", "time_of_day")
+# More errors than this share means the run measured the provider, not the prompt.
+MAX_ERROR_SHARE = 0.20
 THRESHOLDS = {"service": 0.90, "urgency": 0.90, "preferred_date": 0.85, "time_of_day": 0.85}
 
 
@@ -48,8 +50,13 @@ class EvalReport:
     error_reasons: dict[str, str] = field(default_factory=dict)
 
     @property
+    def inconclusive(self) -> bool:
+        total = next(iter(self.fields.values())).total if self.fields else 0
+        return total > 0 and len(self.errors) / total > MAX_ERROR_SHARE
+
+    @property
     def passed(self) -> bool:
-        return not self.failed_checks
+        return not self.failed_checks and not self.inconclusive
 
 
 def field_matches(name: str, got: Extraction, expected: Extraction) -> bool:
@@ -117,5 +124,11 @@ def format_report(report: EvalReport) -> str:
     if report.errors:
         shown = [f"{i} ({report.error_reasons.get(i, '?')})" for i in report.errors]
         lines.append(f"errors: {', '.join(shown)}")
-    lines.append(f"OVERALL: {'PASS' if report.passed else 'FAIL'}")
+    if report.inconclusive:
+        lines.append(
+            f"OVERALL: INCONCLUSIVE ({len(report.errors)} calls failed; "
+            "fix the provider problem and run again)"
+        )
+    else:
+        lines.append(f"OVERALL: {'PASS' if report.passed else 'FAIL'}")
     return "\n".join(lines)

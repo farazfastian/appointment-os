@@ -4,7 +4,8 @@
     uv run python -m evals.run_extraction --extractor llm [--model gemini-3.8-flash] [--delay 5]
 
 `llm` calls the provider configured in .env (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY) with the
-same prompt, request and output checks as the app. Exits 1 when any pass bar is missed.
+same prompt, request and output checks as the app. Exits 1 when any pass bar is missed,
+and 2 when over 20% of calls failed (the run is inconclusive).
 Prints case ids only, never message text.
 """
 
@@ -91,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
     extractor = make_extractor(args.extractor, args.model, args.prompt_version, args.delay)
     report = score(load_cases(), load_businesses(), extractor)
     print(format_report(report))
+    if report.inconclusive:
+        return 2
     return 0 if report.passed else 1
 
 
