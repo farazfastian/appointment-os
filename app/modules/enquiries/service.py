@@ -251,6 +251,7 @@ def _to_read(rows: list[Enquiry], session: Session) -> list[EnquiryRead]:
                 TimeOfDay(row.preferred_time_of_day) if row.preferred_time_of_day else None
             ),
             status=EnquiryStatus(row.status),
+            urgency=row.urgency,
             received_at=row.received_at,
             status_changed_at=row.status_changed_at,
         )

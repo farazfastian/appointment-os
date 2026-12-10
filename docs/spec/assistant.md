@@ -49,7 +49,7 @@ As the builder, I want one gateway for LLM calls that works with any OpenAI-comp
 - Given the provider is down, returns junk, or returns output that fails the schema, then the call is logged as `unavailable`, `bad_response` or `invalid_output` and an error is raised. `test_failed_call_is_logged_and_raises[...]`
 - The log never holds names, contacts, message text, model output or prompt text. `test_log_holds_no_message_text`
 - Interactions logged for one business are not visible to another. `test_interactions_stay_within_business`
-### US-15 Suggest fields for an enquiry · Done (in review)
+### US-15 Suggest fields for an enquiry · Done
 
 As staff, I want to click **Suggest fields** on an enquiry and get the AI's suggested fields, so I don't have to work them out from free text. Issue #23.
 
@@ -70,4 +70,17 @@ Injection handling (basic): the message is wrapped in `<customer_message>` tags 
 - Given no `LLM_API_KEY`, then 503 `ai_not_configured`. `test_missing_key_means_ai_not_configured`
 - Given a failed call, then the 502 message and the call log give a short, safe reason (`http_404`, `ReadTimeout`, `no_content`, `invalid_output`), never the key or any text. `test_failure_reason_is_shown_and_logged[...]`, `test_http_error_detail_is_the_status_code`, `test_timeout_detail_is_the_error_type`, `test_bad_response_detail`
 - Given a model that answers with the labels, the eval's `llm` extractor passes, so the eval and the app share one path. `test_llm_extractor_scores_perfectly_when_the_model_answers_the_labels`
-### US-16 Accept, edit or reject a suggestion · Planned (issue #24)
+### US-16 Accept, edit or reject a suggestion · Done (in review)
+
+As staff, I want to accept, edit or reject the AI's suggestion, so only values a person approved reach the enquiry. Issue #24.
+
+`POST /api/v1/enquiries/{id}/suggestion/{suggestion_id}/decision` with `staff_id`, `decision` (accept, edit or reject) and, for edit, any of `service_id`, `urgency`, `preferred_date`, `time_of_day`. The enquiry gains an `urgency` field, set only this way. The audit trail records which fields staff changed, which is the raw material for finding weak spots in the prompt (the data flywheel).
+
+- Given a proposed suggestion, when staff accept it, then its service, date, time of day and urgency are copied onto the enquiry and the suggestion becomes `accepted`. `test_accept_copies_the_suggested_fields_onto_the_enquiry`
+- Where the AI found no value, the enquiry keeps its own. `test_accept_keeps_existing_values_where_the_ai_found_none`
+- Given staff edit some fields, then their values win, the suggestion becomes `edited`, and the audit lists the changed field names. `test_edit_applies_staff_values_and_records_changed_fields`
+- Given staff reject, then the enquiry is unchanged and the suggestion becomes `rejected`. `test_reject_changes_nothing_on_the_enquiry`
+- Each decision writes one `enquiry.ai_suggestion_decided` event with the staff actor, suggestion id, decision and changed field names; no values or text. `test_decision_is_audited_without_values`
+- A suggestion can be decided once; again is 409. `test_only_a_proposed_suggestion_can_be_decided`
+- Edited or accepted values follow the form's rules: date from today to 180 days ahead, service offered by this business; otherwise 422 naming the field and nothing changes. `test_edited_values_are_validated_like_the_form[...]`
+- Staff must belong to this business (422); another business's enquiry or an unknown suggestion is 404. `test_decision_needs_staff_of_this_business`, `test_cross_tenant_or_unknown_suggestion_404`
