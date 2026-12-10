@@ -48,3 +48,9 @@ def latest_suggestion(session: Session, enquiry_id: int) -> EnquirySuggestion | 
         .limit(1)
     )
     return session.scalars(query).first()
+
+
+def suggestion_by_id(session: Session, suggestion_id: int) -> EnquirySuggestion | None:
+    # A query, not session.get(), so the tenant filter always applies.
+    query = select(EnquirySuggestion).where(EnquirySuggestion.id == suggestion_id)
+    return session.scalars(query).first()
