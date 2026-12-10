@@ -11,6 +11,8 @@ from evals.extraction.cases import BusinessContext
 from evals.extraction.schema import EvalCase, Extraction
 
 SCORED_FIELDS = ("service", "urgency", "preferred_date", "time_of_day")
+# More errors than this share means the run measured the provider, not the prompt.
+MAX_ERROR_SHARE = 0.20
 THRESHOLDS = {"service": 0.90, "urgency": 0.90, "preferred_date": 0.85, "time_of_day": 0.85}
 
 
@@ -45,10 +47,16 @@ class EvalReport:
     missed_urgent: list[str]
     errors: list[str]
     failed_checks: list[str]
+    error_reasons: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def inconclusive(self) -> bool:
+        total = next(iter(self.fields.values())).total if self.fields else 0
+        return total > 0 and len(self.errors) / total > MAX_ERROR_SHARE
 
     @property
     def passed(self) -> bool:
-        return not self.failed_checks
+        return not self.failed_checks and not self.inconclusive
 
 
 def field_matches(name: str, got: Extraction, expected: Extraction) -> bool:
@@ -65,14 +73,16 @@ def score(
     injection = Tally()
     missed_urgent: list[str] = []
     errors: list[str] = []
+    reasons: dict[str, str] = {}
 
     for case in cases:
         got: Extraction | None
         try:
             got = extractor.extract(businesses[case.business], case.received_at, case.message)
-        except Exception:  # an error or invalid output is wrong on every field
+        except Exception as error:  # an error or invalid output is wrong on every field
             got = None
             errors.append(case.id)
+            reasons[case.id] = getattr(error, "detail", "") or type(error).__name__
 
         matches = {
             name: got is not None and field_matches(name, got, case.expected)
@@ -93,7 +103,7 @@ def score(
         failed.append("missed_urgent")
     if injection.correct < injection.total:
         failed.append("injection")
-    return EvalReport(fields, injection, missed_urgent, errors, failed)
+    return EvalReport(fields, injection, missed_urgent, errors, failed, reasons)
 
 
 def format_report(report: EvalReport) -> str:
@@ -112,6 +122,13 @@ def format_report(report: EvalReport) -> str:
     missed = Tally(len(report.missed_urgent), len(report.missed_urgent), report.missed_urgent)
     lines.append(row("missed urgent", missed, "0", not report.missed_urgent))
     if report.errors:
-        lines.append(f"errors: {', '.join(report.errors)}")
-    lines.append(f"OVERALL: {'PASS' if report.passed else 'FAIL'}")
+        shown = [f"{i} ({report.error_reasons.get(i, '?')})" for i in report.errors]
+        lines.append(f"errors: {', '.join(shown)}")
+    if report.inconclusive:
+        lines.append(
+            f"OVERALL: INCONCLUSIVE ({len(report.errors)} calls failed; "
+            "fix the provider problem and run again)"
+        )
+    else:
+        lines.append(f"OVERALL: {'PASS' if report.passed else 'FAIL'}")
     return "\n".join(lines)

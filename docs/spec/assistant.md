@@ -36,7 +36,7 @@ Eval set: `evals/extraction/cases.jsonl`, 30 synthetic cases across both busines
 - Given expected "any" and answer none for time of day, then it counts as correct. `test_time_of_day_any_and_none_are_equivalent`
 - The report shows scores, bars and failing case ids, never message text. `test_report_shows_scores_and_failing_ids`
 
-### US-14 Call any LLM provider through one logged gateway · Done (in review)
+### US-14 Call any LLM provider through one logged gateway · Done
 
 As the builder, I want one gateway for LLM calls that works with any OpenAI-compatible provider and logs every call, so I can switch models by config, test without a real model, and see what each call cost. Decision: ADR-0007.
 
@@ -49,5 +49,25 @@ As the builder, I want one gateway for LLM calls that works with any OpenAI-comp
 - Given the provider is down, returns junk, or returns output that fails the schema, then the call is logged as `unavailable`, `bad_response` or `invalid_output` and an error is raised. `test_failed_call_is_logged_and_raises[...]`
 - The log never holds names, contacts, message text, model output or prompt text. `test_log_holds_no_message_text`
 - Interactions logged for one business are not visible to another. `test_interactions_stay_within_business`
-### US-15 Suggest fields for an enquiry · Planned
-### US-16 Accept, edit or reject a suggestion · Planned
+### US-15 Suggest fields for an enquiry · Done (in review)
+
+As staff, I want to click **Suggest fields** on an enquiry and get the AI's suggested fields, so I don't have to work them out from free text. Issue #23.
+
+How it works: `POST /api/v1/enquiries/{id}/suggestion` with `staff_id` builds the request (`enquiries/extraction.py`), calls the model through `governance.call_llm`, checks the answer, and stores it as an `enquiry_suggestion` row with status `proposed`. The enquiry detail returns the latest suggestion and the outcome of each AI call. Prompt: `app/shared/llm/prompts/enquiry_extraction/v1.md`. The eval uses the same code: `uv run python -m evals.run_extraction --extractor llm [--model ...] [--prompt-version ...] [--delay 5]` (use `--delay` to stay under free-tier rate limits).
+
+Injection handling (basic): the message is wrapped in `<customer_message>` tags and customer text can't open or close them; the prompt says text inside is data, never instructions, and asks for a flag; the JSON schema limits `service` to this business's services; our checks drop anything the schema can't enforce (unknown service, date outside the window); the AI can't write to the enquiry at all.
+
+- Given a message, then the request holds the business name, its services, the local received time and the message in tags, and the schema limits service to this business's list. `test_request_holds_only_business_context_and_message`
+- Given customer text that tries to close or open the message tags, then it can't. `test_customer_text_cannot_close_the_message_tags`
+- Given a valid answer, then values map across and "none" becomes empty. `test_parse_maps_values_and_none`
+- Given a service this business doesn't offer, or a date before arrival or over 180 days ahead, then that field is dropped. `test_parse_drops_service_not_offered_by_this_business`, `test_parse_drops_date_outside_the_allowed_window[...]`
+- Given malformed output (not JSON, unknown urgency, extra or missing fields), then it is rejected. `test_parse_rejects_malformed_output[...]`
+- Given an enquiry, when staff click Suggest fields, then a `proposed` suggestion is stored and shown on the detail page, and the enquiry's own fields don't change. `test_suggest_fields_saves_a_proposal_and_leaves_the_enquiry_alone`
+- The prompt never contains the customer's name, email or phone. `test_prompt_never_contains_customer_name_or_contacts`
+- Each suggestion writes one `enquiry.ai_suggested` audit event with the staff actor, suggestion id, prompt version, model and injection flag. `test_suggestion_is_audited`
+- Given the model is down or its answer fails our checks, then 502 `ai_unavailable`, no suggestion is stored, and the failed call stays in the log. `test_ai_failure_returns_502_and_keeps_the_call_log`
+- Given a staff id of another business, then 422 naming `staff_id`; given another business's enquiry, then 404; the model is not called in either case. `test_suggest_needs_staff_of_this_business`, `test_cross_tenant_suggest_404`
+- Given no `LLM_API_KEY`, then 503 `ai_not_configured`. `test_missing_key_means_ai_not_configured`
+- Given a failed call, then the 502 message and the call log give a short, safe reason (`http_404`, `ReadTimeout`, `no_content`, `invalid_output`), never the key or any text. `test_failure_reason_is_shown_and_logged[...]`, `test_http_error_detail_is_the_status_code`, `test_timeout_detail_is_the_error_type`, `test_bad_response_detail`
+- Given a model that answers with the labels, the eval's `llm` extractor passes, so the eval and the app share one path. `test_llm_extractor_scores_perfectly_when_the_model_answers_the_labels`
+### US-16 Accept, edit or reject a suggestion · Planned (issue #24)

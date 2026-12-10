@@ -28,7 +28,7 @@ flowchart LR
 
 | Module | Purpose | Public interface (`__init__.py`) | Owns tables | May depend on |
 | --- | --- | --- | --- | --- |
-| `enquiries` | Capture, inbox, status workflow | `create_enquiry`, `list_enquiries`, `status_counts`, schemas and enums | `enquiry` | customers, business, governance |
+| `enquiries` | Capture, inbox, status workflow, AI suggestions (proposals only) | `create_enquiry`, `list_enquiries`, `status_counts`, schemas and enums | `enquiry`, `enquiry_suggestion` | customers, business, governance |
 | `customers` | People who contact a business | `create_customer`, `get_customers`, `CustomerRead` | `customer` | governance |
 | `business` | Tenants, services, staff | `get_active_business_by_slug`, `list_services`, `get_service`, `list_staff`, schemas | `business`, `service`, `staff_member` | governance |
 | `governance` | Append-only audit trail and LLM call log | `record_audit_event`, `list_events_for`, `Actor`, `call_llm`, `list_ai_interactions_for` | `audit_event`, `ai_interaction` | nothing (uses `app/shared/llm`) |
@@ -54,7 +54,7 @@ One unit of work per request (`app/api/deps.py:get_db`). Routes that write call 
 
 ## Threats (short note)
 
-The full threat model arrives in Phase 1, when customer text first reaches an LLM. For Slice 1 the main threats and their controls are:
+Phase 1 sends customer text to an LLM. AI-specific threats and their controls are tracked in `docs/ai-risk-register.md` (AI-01 to AI-06), with prompt injection handled as described in `docs/spec/assistant.md` (US-15). What leaves the system: the business name, its service names, the enquiry's received time and the message text; never the customer's name or contact details. The full threat model is hardened in Phase 6. Other threats and their controls:
 
 | Threat | Control now |
 | --- | --- |

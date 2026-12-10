@@ -40,3 +40,4 @@ class AIInteraction(TenantScoped, Base):
     latency_ms: Mapped[int] = mapped_column(Integer)
     input_tokens: Mapped[int | None] = mapped_column(Integer)
     output_tokens: Mapped[int | None] = mapped_column(Integer)
+    error: Mapped[str | None] = mapped_column(String(40))  # e.g. http_404; never text

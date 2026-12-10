@@ -14,6 +14,7 @@ class Settings:
     llm_base_url: str
     llm_model: str
     llm_api_key: str | None
+    llm_reasoning_effort: str | None = None
 
 
 def get_settings() -> Settings:
@@ -26,4 +27,5 @@ def get_settings() -> Settings:
         ),
         llm_model=os.getenv("LLM_MODEL", "gemini-3.8-flash"),
         llm_api_key=os.getenv("LLM_API_KEY") or None,
+        llm_reasoning_effort=os.getenv("LLM_REASONING_EFFORT") or None,
     )
