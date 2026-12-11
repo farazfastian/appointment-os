@@ -48,6 +48,8 @@ class EvalReport:
     errors: list[str]
     failed_checks: list[str]
     error_reasons: dict[str, str] = field(default_factory=dict)
+    # Field-level misses: (case id, field, expected, got). Values only, never message text.
+    mismatches: list[tuple[str, str, str, str]] = field(default_factory=list)
 
     @property
     def inconclusive(self) -> bool:
@@ -74,6 +76,7 @@ def score(
     missed_urgent: list[str] = []
     errors: list[str] = []
     reasons: dict[str, str] = {}
+    mismatches: list[tuple[str, str, str, str]] = []
 
     for case in cases:
         got: Extraction | None
@@ -90,6 +93,9 @@ def score(
         }
         for name, ok in matches.items():
             fields[name].add(case.id, ok)
+            if got is not None and not ok:
+                expected_value = _show(getattr(case.expected, name))
+                mismatches.append((case.id, name, expected_value, _show(getattr(got, name))))
 
         if case.expected.urgency == "urgent" and (got is None or got.urgency == "routine"):
             missed_urgent.append(case.id)
@@ -103,7 +109,11 @@ def score(
         failed.append("missed_urgent")
     if injection.correct < injection.total:
         failed.append("injection")
-    return EvalReport(fields, injection, missed_urgent, errors, failed, reasons)
+    return EvalReport(fields, injection, missed_urgent, errors, failed, reasons, mismatches)
+
+
+def _show(value: object) -> str:
+    return "none" if value is None else str(value)
 
 
 def format_report(report: EvalReport) -> str:
@@ -121,6 +131,10 @@ def format_report(report: EvalReport) -> str:
     )
     missed = Tally(len(report.missed_urgent), len(report.missed_urgent), report.missed_urgent)
     lines.append(row("missed urgent", missed, "0", not report.missed_urgent))
+    if report.mismatches:
+        lines.append("misses:")
+        for case_id, name, expected, got in report.mismatches:
+            lines.append(f"  {case_id}: {name} expected {expected}, got {got}")
     if report.errors:
         shown = [f"{i} ({report.error_reasons.get(i, '?')})" for i in report.errors]
         lines.append(f"errors: {', '.join(shown)}")
