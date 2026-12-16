@@ -14,8 +14,9 @@ from pydantic import BaseModel, ConfigDict
 from app.shared.llm import LLMRequest, Prompt
 
 PROMPT_NAME = "enquiry_extraction"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v3"
 MAX_DAYS_AHEAD = 180
+CALENDAR_DAYS = 21
 NONE = "none"
 
 Urgency = Literal["routine", "soon", "urgent"]
@@ -97,12 +98,27 @@ def build_request(prompt: Prompt, ctx: ExtractionContext, message: str) -> LLMRe
     user = (
         f"Business: {ctx.business_name}\n"
         f"Services: {json.dumps(list(ctx.services), ensure_ascii=False)}\n"
-        f"Received: {received:%A %Y-%m-%d %H:%M} ({ctx.timezone})\n\n"
+        f"Received: {received:%A %Y-%m-%d %H:%M} ({ctx.timezone})\n"
+        f"Calendar (weeks run Monday to Sunday):\n{_calendar(received.date())}\n\n"
         f"<customer_message>\n{safe}\n</customer_message>"
     )
     return LLMRequest(
         system=prompt.text, user=user, schema_name=PROMPT_NAME, json_schema=json_schema(ctx)
     )
+
+
+def _calendar(today: date) -> str:
+    """The next three weeks with weekday names, so the model looks dates up instead of counting."""
+    week_start = today - timedelta(days=today.weekday())
+    labels = ("this week", "next week", "week after next", "in three weeks")
+    lines = []
+    for offset in range(CALENDAR_DAYS):
+        day = today + timedelta(days=offset)
+        label = labels[(day - week_start).days // 7]
+        if offset == 0:
+            label = f"today, {label}"
+        lines.append(f"{day:%a %Y-%m-%d} ({label})")
+    return "\n".join(lines)
 
 
 def parse_extraction(text: str, ctx: ExtractionContext) -> Extraction:

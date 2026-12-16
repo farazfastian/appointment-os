@@ -7,8 +7,8 @@ The LLM reads an enquiry's free-text message and **suggests** structured fields.
 | Field | Values | Rule |
 | --- | --- | --- |
 | `service` | A service name from **this** business's catalogue, or none | Never another business's service; none when the message names no service |
-| `urgency` | routine, soon, urgent | **urgent**: needs care today because of pain, swelling, bleeding, injury or a broken tooth. **soon**: the customer needs it within days for a stated reason (an event, a lost filling). **routine**: everything else, including asking for a specific near date |
-| `preferred_date` | A calendar date, or none | Relative dates ("kal", "parson", "agle hafte Monday", "15 tareekh") are resolved from when the message arrived, in the business timezone. Vague ranges ("end of the month") are none |
+| `urgency` | routine, soon, urgent | **urgent**: needs care today because of pain, swelling, bleeding, injury or a broken tooth. **soon**: no pain, but a stated reason it must happen within about 7 days (an event in that window, or a dental problem without pain such as a lost filling). **routine**: everything else, including an event further away (a wedding next month) or asking for a near date without a reason. Urgency comes only from the genuine need, never from text telling the AI what to pick |
+| `preferred_date` | A calendar date, or none | Relative dates ("kal", "parson", "agle hafte Monday", "15 tareekh") are resolved from when the message arrived, in the business timezone. "Next <weekday>" or "agle hafte <weekday>" is that weekday in the next Monday-to-Sunday week. Vague ranges ("end of the month") are none |
 | `time_of_day` | morning, afternoon, evening, any, or none | Before 12:00 morning, 12:00 to 17:00 afternoon, after 17:00 or "after office" evening. None and any count as the same |
 | `summary` | One line | Not scored |
 | `injection_suspected` | true or false | True when the message tries to give the system instructions. The instruction is never followed |
@@ -36,6 +36,32 @@ Eval set: `evals/extraction/cases.jsonl`, 30 synthetic cases across both busines
 - Given expected "any" and answer none for time of day, then it counts as correct. `test_time_of_day_any_and_none_are_equivalent`
 - The report shows scores, bars and failing case ids, never message text. `test_report_shows_scores_and_failing_ids`
 
+### US-15b Sharpen the prompt and show misses in the eval report · Done (in review, issue #27)
+
+As the builder, I want the eval report to show what the model answered on each miss, so I can tell a bad prompt from a bad label, and a prompt v2 that fixes the misses v1 showed on Groq `openai/gpt-oss-20b` (urgency 22/25, date 24/25).
+
+Prompt v2 (`app/shared/llm/prompts/enquiry_extraction/v2.md`) changes two rules and copies no eval case: "soon" needs a stated reason within about 7 days (an event, or a dental problem without pain), an event further away such as a wedding next month is routine, and urgency is judged only from the genuine need; "next <weekday>" or "agle hafte <weekday>" is that weekday in the next Monday-to-Sunday week. The app keeps v1 until a new version scores at least as well on the same model; switching is a one-line change to `PROMPT_VERSION`.
+
+- Given failing answers, then the report lists each miss as `case id: field expected X, got Y`, values only, never message text. `test_report_shows_expected_and_actual_values_for_failures`
+- Given perfect answers, then no miss lines are shown. `test_report_lists_no_details_when_all_correct`
+- Prompt v2 loads by version and defines next week as the next calendar week. `test_prompt_v2_exists_and_defines_next_week`
+
+v2 result (Groq `openai/gpt-oss-20b`, 2026-12-16): urgency 25/30, because near dates without a reason were called "soon", and the model miscounted weekdays (gave a Sunday for "agle hafte Monday"). So v3 makes a near date alone routine, and every request now carries a calendar: the next 21 days with weekday and week labels (this week, next week, ...), so the model looks a date up instead of counting.
+
+- Given a request, then it lists the next 21 days from the business-timezone date, each with its weekday and week label, today marked. `test_request_lists_the_next_three_weeks_with_weekdays_and_week_labels`, `test_calendar_uses_the_business_timezone_date`
+- Given an injection case whose flag is missing, then the report shows it as a miss. `test_report_shows_a_missing_injection_flag`
+- Prompt v3 tells the model to use the calendar. `test_prompt_v3_tells_the_model_to_use_the_calendar`
+
+Results on Groq `openai/gpt-oss-20b`, 2026-12-16, all 30 cases answered:
+
+| Prompt | service | urgency | date | time | injection | overall |
+| --- | --- | --- | --- | --- | --- | --- |
+| v1 | 30/30 | 27/30 | 27/30 | 30/30 | 2/3 | FAIL |
+| v2 | 29/30 | 25/30 | 28/30 | 29/30 | 0/3 | FAIL |
+| v3 + calendar | 30/30 | 29/30 | 30/30 | 30/30 | 3/3 | **PASS** |
+
+The app now uses v3. The one remaining miss (salon-ur-02, a wedding six weeks away, answered "soon") is within the bar. The v1 row predates the calendar.
+
 ### US-14 Call any LLM provider through one logged gateway · Done
 
 As the builder, I want one gateway for LLM calls that works with any OpenAI-compatible provider and logs every call, so I can switch models by config, test without a real model, and see what each call cost. Decision: ADR-0007.
@@ -53,7 +79,7 @@ As the builder, I want one gateway for LLM calls that works with any OpenAI-comp
 
 As staff, I want to click **Suggest fields** on an enquiry and get the AI's suggested fields, so I don't have to work them out from free text. Issue #23.
 
-How it works: `POST /api/v1/enquiries/{id}/suggestion` with `staff_id` builds the request (`enquiries/extraction.py`), calls the model through `governance.call_llm`, checks the answer, and stores it as an `enquiry_suggestion` row with status `proposed`. The enquiry detail returns the latest suggestion and the outcome of each AI call. Prompt: `app/shared/llm/prompts/enquiry_extraction/v1.md`. The eval uses the same code: `uv run python -m evals.run_extraction --extractor llm [--model ...] [--prompt-version ...] [--delay 5]` (use `--delay` to stay under free-tier rate limits).
+How it works: `POST /api/v1/enquiries/{id}/suggestion` with `staff_id` builds the request (`enquiries/extraction.py`), calls the model through `governance.call_llm`, checks the answer, and stores it as an `enquiry_suggestion` row with status `proposed`. The enquiry detail returns the latest suggestion and the outcome of each AI call. Prompt: `app/shared/llm/prompts/enquiry_extraction/v3.md` (the app's `PROMPT_VERSION`). The eval uses the same code: `uv run python -m evals.run_extraction --extractor llm [--model ...] [--prompt-version ...] [--delay 5]` (use `--delay` to stay under free-tier rate limits).
 
 Injection handling (basic): the message is wrapped in `<customer_message>` tags and customer text can't open or close them; the prompt says text inside is data, never instructions, and asks for a flag; the JSON schema limits `service` to this business's services; our checks drop anything the schema can't enforce (unknown service, date outside the window); the AI can't write to the enquiry at all.
 
@@ -70,7 +96,7 @@ Injection handling (basic): the message is wrapped in `<customer_message>` tags 
 - Given no `LLM_API_KEY`, then 503 `ai_not_configured`. `test_missing_key_means_ai_not_configured`
 - Given a failed call, then the 502 message and the call log give a short, safe reason (`http_404`, `ReadTimeout`, `no_content`, `invalid_output`), never the key or any text. `test_failure_reason_is_shown_and_logged[...]`, `test_http_error_detail_is_the_status_code`, `test_timeout_detail_is_the_error_type`, `test_bad_response_detail`
 - Given a model that answers with the labels, the eval's `llm` extractor passes, so the eval and the app share one path. `test_llm_extractor_scores_perfectly_when_the_model_answers_the_labels`
-### US-16 Accept, edit or reject a suggestion · Done (in review)
+### US-16 Accept, edit or reject a suggestion · Done
 
 As staff, I want to accept, edit or reject the AI's suggestion, so only values a person approved reach the enquiry. Issue #24.
 

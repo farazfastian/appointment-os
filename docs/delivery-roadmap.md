@@ -27,8 +27,8 @@ Delivered as a walking skeleton first, then one small PR per story (see `SPEC.md
 | Phase 1: extraction eval set | US-13 | Done |
 | Phase 1: LLM gateway | US-14 | Done |
 | Phase 1: suggest fields | US-15 | Done |
-| Phase 1: accept, edit or reject | US-16 | In review |
-| Phase 1: one passing eval run on a real model | | Pending (Gemini free tier overloaded on 2026-12-10) |
+| Phase 1: accept, edit or reject | US-16 | Done |
+| Phase 1: prompt v3 and a passing eval run on a real model | US-15b | Done (PASS on Groq gpt-oss-20b, 2026-12-16) |
 
 **Later** (deferred on 2026-12-09: this is a learning POC, so only what the AI phases need is built now): inbox filters (US-05), close reasons and reopen notes (US-08), staff-logged phone and walk-in enquiries (US-09), audit trail views and the remaining audit tests (US-10).
 
