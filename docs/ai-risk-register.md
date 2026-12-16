@@ -6,7 +6,7 @@ Likelihood and impact are Low, Medium or High. A risk is **Open** until its miti
 
 | ID | Risk | Phase | Likelihood | Impact | Mitigation | Proven by | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AI-01 | Extraction gets the service, date or contact details wrong | 1 | Medium | Medium | Proposal only, staff confirm (US-16); service limited to the business's list; dates outside the window dropped; contacts never extracted | Extraction eval set (`evals/extraction/`, US-13) | Open |
+| AI-01 | Extraction gets the service, date or contact details wrong | 1 | Medium | Medium | Proposal only; staff accept, edit or reject, and edits are audited by field (US-16); service limited to the business's list; dates outside the window dropped; contacts never extracted | Extraction eval set (`evals/extraction/`, US-13) | Open |
 | AI-02 | Customer text contains instructions that steer the model (prompt injection) | 1 | High | Medium | Message wrapped in tags it can't escape; prompt treats it as data and flags attempts; schema enum and our checks bound every field; AI can't write records or act | Injection eval cases (`*-inj-*` in `evals/extraction/cases.jsonl`) | Open |
 | AI-03 | Urgency misclassified, so an emergency waits in the queue | 1 | Medium | High | Urgency definitions in the prompt; any missed urgent case fails the eval; staff still read every enquiry | Urgent eval cases (`*-ug-*`), missed-urgent hard fail | Open |
 | AI-04 | Drafted reply gives clinical advice or promises a price or slot | 1 | TBD | TBD | TBD (staff approval, output checks) | Draft eval cases | Open |

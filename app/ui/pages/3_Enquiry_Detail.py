@@ -1,5 +1,7 @@
 """One enquiry in full: customer, message, history, and moving it to its next status."""
 
+from datetime import date
+
 import streamlit as st
 
 from app.ui.api_client import ApiError
@@ -42,6 +44,7 @@ with right:
     st.write(f"Service: {detail['preferred_service_name'] or 'Not sure yet'}")
     st.write(f"Date: {detail['preferred_date'] or 'No preference'}")
     st.write(f"Time of day: {detail['preferred_time_of_day'] or 'No preference'}")
+    st.write(f"Urgency: {detail['urgency'] or 'Not set'}")
 
 st.subheader("Message")
 st.text(detail["message"])
@@ -72,6 +75,53 @@ if suggestion:
         f"Status: {suggestion['status']} · model {suggestion['model']} · "
         f"prompt {suggestion['prompt_version']}"
     )
+    if suggestion["status"] == "proposed":
+
+        def decide(body: dict[str, object]) -> None:
+            try:
+                api.decide_suggestion(tenant, enquiry_id, suggestion["id"], body)
+            except ApiError as error:
+                st.error(error.message)
+            else:
+                st.rerun()
+
+        accept_col, reject_col = st.columns(2)
+        if accept_col.button("Accept suggestion", type="primary"):
+            decide({"staff_id": staff_id, "decision": "accept"})
+        if reject_col.button("Reject suggestion"):
+            decide({"staff_id": staff_id, "decision": "reject"})
+        with st.expander("Edit before accepting"), st.form("edit_suggestion"):
+            services = {s["name"]: s["id"] for s in api.services(tenant)}
+            names = list(services)
+            current = suggestion["service_name"]
+            service = st.selectbox(
+                "Service", names, index=names.index(current) if current in names else 0
+            )
+            levels = ["routine", "soon", "urgent"]
+            urgency = st.selectbox("Urgency", levels, index=levels.index(suggestion["urgency"]))
+            suggested_day = suggestion["preferred_date"]
+            day = st.date_input(
+                "Date", value=date.fromisoformat(suggested_day) if suggested_day else None
+            )
+            times = ["morning", "afternoon", "evening", "any"]
+            time_of_day = st.selectbox(
+                "Time of day",
+                times,
+                index=times.index(suggestion["time_of_day"])
+                if suggestion["time_of_day"] in times
+                else 3,
+            )
+            if st.form_submit_button("Save edited values"):
+                decide(
+                    {
+                        "staff_id": staff_id,
+                        "decision": "edit",
+                        "service_id": services[service],
+                        "urgency": urgency,
+                        "preferred_date": day.isoformat() if day else None,
+                        "time_of_day": time_of_day,
+                    }
+                )
 
 st.subheader("Change status")
 if detail["allowed_next"]:

@@ -44,5 +44,5 @@ See `docs/delivery-roadmap.md` for phases and `docs/architecture.md` for structu
 | US-12 | Keep each business's data private | [platform](docs/spec/platform.md) | Done (core), more with US-06/07 |
 | US-13 | Measure how well the AI extracts enquiry fields | [assistant](docs/spec/assistant.md) | Done |
 | US-14 | Call any LLM provider through one logged gateway | [assistant](docs/spec/assistant.md) | Done |
-| US-15 | Suggest fields for an enquiry | [assistant](docs/spec/assistant.md) | Done (in review) |
-| US-16 | Accept, edit or reject a suggestion | [assistant](docs/spec/assistant.md) | Planned |
+| US-15 | Suggest fields for an enquiry | [assistant](docs/spec/assistant.md) | Done |
+| US-16 | Accept, edit or reject a suggestion | [assistant](docs/spec/assistant.md) | Done (in review) |

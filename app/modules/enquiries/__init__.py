@@ -15,6 +15,7 @@ from .schemas import (
     EnquiryRead,
     HistoryEntry,
     StatusChange,
+    SuggestionDecision,
     SuggestionRead,
     SuggestRequest,
 )
@@ -28,7 +29,12 @@ from .service import (
     list_enquiries,
     status_counts,
 )
-from .suggestions import AISuggestionFailed, suggest_fields
+from .suggestions import (
+    AISuggestionFailed,
+    SuggestionAlreadyDecided,
+    decide_suggestion,
+    suggest_fields,
+)
 
 __all__ = [
     "ALLOWED_TRANSITIONS",
@@ -47,12 +53,15 @@ __all__ = [
     "InvalidTransition",
     "StatusChange",
     "SuggestRequest",
+    "SuggestionAlreadyDecided",
+    "SuggestionDecision",
     "SuggestionRead",
     "TimeOfDay",
     "build_request",
     "change_status",
     "count_enquiries",
     "create_enquiry",
+    "decide_suggestion",
     "get_enquiry_detail",
     "list_enquiries",
     "parse_extraction",
