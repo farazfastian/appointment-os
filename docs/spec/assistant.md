@@ -36,7 +36,7 @@ Eval set: `evals/extraction/cases.jsonl`, 30 synthetic cases across both busines
 - Given expected "any" and answer none for time of day, then it counts as correct. `test_time_of_day_any_and_none_are_equivalent`
 - The report shows scores, bars and failing case ids, never message text. `test_report_shows_scores_and_failing_ids`
 
-### US-15b Sharpen the prompt and show misses in the eval report · In review (issue #27)
+### US-15b Sharpen the prompt and show misses in the eval report · Done (in review, issue #27)
 
 As the builder, I want the eval report to show what the model answered on each miss, so I can tell a bad prompt from a bad label, and a prompt v2 that fixes the misses v1 showed on Groq `openai/gpt-oss-20b` (urgency 22/25, date 24/25).
 
@@ -51,6 +51,16 @@ v2 result (Groq `openai/gpt-oss-20b`, 2026-12-16): urgency 25/30, because near d
 - Given a request, then it lists the next 21 days from the business-timezone date, each with its weekday and week label, today marked. `test_request_lists_the_next_three_weeks_with_weekdays_and_week_labels`, `test_calendar_uses_the_business_timezone_date`
 - Given an injection case whose flag is missing, then the report shows it as a miss. `test_report_shows_a_missing_injection_flag`
 - Prompt v3 tells the model to use the calendar. `test_prompt_v3_tells_the_model_to_use_the_calendar`
+
+Results on Groq `openai/gpt-oss-20b`, 2026-12-16, all 30 cases answered:
+
+| Prompt | service | urgency | date | time | injection | overall |
+| --- | --- | --- | --- | --- | --- | --- |
+| v1 | 30/30 | 27/30 | 27/30 | 30/30 | 2/3 | FAIL |
+| v2 | 29/30 | 25/30 | 28/30 | 29/30 | 0/3 | FAIL |
+| v3 + calendar | 30/30 | 29/30 | 30/30 | 30/30 | 3/3 | **PASS** |
+
+The app now uses v3. The one remaining miss (salon-ur-02, a wedding six weeks away, answered "soon") is within the bar. The v1 row predates the calendar.
 
 ### US-14 Call any LLM provider through one logged gateway · Done
 
@@ -69,7 +79,7 @@ As the builder, I want one gateway for LLM calls that works with any OpenAI-comp
 
 As staff, I want to click **Suggest fields** on an enquiry and get the AI's suggested fields, so I don't have to work them out from free text. Issue #23.
 
-How it works: `POST /api/v1/enquiries/{id}/suggestion` with `staff_id` builds the request (`enquiries/extraction.py`), calls the model through `governance.call_llm`, checks the answer, and stores it as an `enquiry_suggestion` row with status `proposed`. The enquiry detail returns the latest suggestion and the outcome of each AI call. Prompt: `app/shared/llm/prompts/enquiry_extraction/v1.md`. The eval uses the same code: `uv run python -m evals.run_extraction --extractor llm [--model ...] [--prompt-version ...] [--delay 5]` (use `--delay` to stay under free-tier rate limits).
+How it works: `POST /api/v1/enquiries/{id}/suggestion` with `staff_id` builds the request (`enquiries/extraction.py`), calls the model through `governance.call_llm`, checks the answer, and stores it as an `enquiry_suggestion` row with status `proposed`. The enquiry detail returns the latest suggestion and the outcome of each AI call. Prompt: `app/shared/llm/prompts/enquiry_extraction/v3.md` (the app's `PROMPT_VERSION`). The eval uses the same code: `uv run python -m evals.run_extraction --extractor llm [--model ...] [--prompt-version ...] [--delay 5]` (use `--delay` to stay under free-tier rate limits).
 
 Injection handling (basic): the message is wrapped in `<customer_message>` tags and customer text can't open or close them; the prompt says text inside is data, never instructions, and asks for a flag; the JSON schema limits `service` to this business's services; our checks drop anything the schema can't enforce (unknown service, date outside the window); the AI can't write to the enquiry at all.
 

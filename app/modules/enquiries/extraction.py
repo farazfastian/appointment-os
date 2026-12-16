@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict
 from app.shared.llm import LLMRequest, Prompt
 
 PROMPT_NAME = "enquiry_extraction"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v3"
 MAX_DAYS_AHEAD = 180
 CALENDAR_DAYS = 21
 NONE = "none"
