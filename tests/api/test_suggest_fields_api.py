@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.api.deps import AINotConfigured, get_llm_client
 from app.config import Settings
+from app.modules.enquiries import PROMPT_VERSION
 from app.shared.llm import FakeLLMClient, LLMUnavailable
 from tests.conftest import DENTAL, SALON, tenant
 
@@ -73,7 +74,7 @@ def test_suggest_fields_saves_a_proposal_and_leaves_the_enquiry_alone(
         "2026-12-09",
         "afternoon",
     )
-    assert body["prompt_version"] == "v1"
+    assert body["prompt_version"] == PROMPT_VERSION
     detail = client.get(f"/api/v1/enquiries/{enquiry['id']}", headers=tenant(DENTAL)).json()
     assert detail["preferred_service_id"] is None
     assert detail["preferred_date"] is None
@@ -103,7 +104,7 @@ def test_suggestion_is_audited(client: TestClient, fake: FakeLLMClient) -> None:
     assert event["action"] == "enquiry.ai_suggested"
     assert event["details"] == {
         "suggestion_id": suggestion["id"],
-        "prompt_version": "v1",
+        "prompt_version": PROMPT_VERSION,
         "model": "fake",
         "injection_suspected": False,
     }
@@ -120,7 +121,7 @@ def test_ai_failure_returns_502_and_keeps_the_call_log(
     assert response.json()["error"] == "ai_unavailable"
     detail = client.get(f"/api/v1/enquiries/{enquiry['id']}", headers=tenant(DENTAL)).json()
     assert detail["suggestion"] is None
-    assert detail["ai_calls"] == [{"outcome": "unavailable", "prompt_version": "v1"}]
+    assert detail["ai_calls"] == [{"outcome": "unavailable", "prompt_version": PROMPT_VERSION}]
 
 
 def test_suggest_needs_staff_of_this_business(client: TestClient, fake: FakeLLMClient) -> None:
