@@ -1,6 +1,6 @@
 # ADR-0008 A booking module, and LLM tool use with read-only tools
 
-Status: Proposed (2026-12-16). Applies from Phase 2.
+Status: Accepted (2026-12-16, with US-17). Applies from Phase 2. The tool-use parts are proved in US-19.
 
 ## Context
 

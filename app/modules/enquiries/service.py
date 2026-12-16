@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
-from app.modules import business, customers
+from app.modules import booking, business, customers
 from app.modules.governance import (
     Actor,
     ActorType,
@@ -32,6 +32,7 @@ from .models import (
 )
 from .schemas import (
     AICallRead,
+    BookingRequest,
     EnquiryCreate,
     EnquiryDetail,
     EnquiryRead,
@@ -127,6 +128,7 @@ def get_enquiry_detail(session: Session, enquiry_id: int) -> EnquiryDetail:
             AICallRead(outcome=call.outcome.value, prompt_version=call.prompt_version)
             for call in list_ai_interactions_for(session, "enquiry", enquiry.id)
         ],
+        appointment=booking.appointment_for_enquiry(session, enquiry.id),
     )
 
 
@@ -178,6 +180,54 @@ def change_status(
         details={"from": current.value, "to": change.status.value},
     )
     return _to_read([enquiry], session)[0]
+
+
+# Booking implies the customer was reached, so it converts from any open status (US-17).
+BOOKABLE = frozenset(
+    {
+        EnquiryStatus.NEW,
+        EnquiryStatus.IN_REVIEW,
+        EnquiryStatus.AWAITING_CUSTOMER,
+        EnquiryStatus.CONTACTED,
+    }
+)
+
+
+def book_enquiry(
+    session: Session, enquiry_id: int, request: BookingRequest, *, clock: Clock
+) -> booking.AppointmentRead:
+    """Book a free slot for an enquiry and mark it converted, in one unit of work."""
+    enquiry = _get_or_404(session, enquiry_id)
+    if request.staff_id not in {s.id for s in business.list_staff(session)}:
+        raise InvalidEnquiry("staff_id", "Choose a staff member of this business.")
+    current = EnquiryStatus(enquiry.status)
+    if current not in BOOKABLE:
+        raise InvalidTransition(f"A {current} enquiry can't be booked.")
+
+    appointment = booking.book_slot(
+        session,
+        staff_id=request.practitioner_id,
+        service_id=request.service_id,
+        starts_at=request.starts_at,
+        customer_id=enquiry.customer_id,
+        enquiry_id=enquiry.id,
+        actor=Actor.staff(request.staff_id),
+        clock=clock,
+    )
+    now = clock.now()
+    enquiry.status = EnquiryStatus.CONVERTED.value
+    enquiry.status_changed_at = now
+    session.flush()
+    record_audit_event(
+        session,
+        actor=Actor.staff(request.staff_id),
+        action="enquiry.status_changed",
+        entity_type="enquiry",
+        entity_id=enquiry.id,
+        occurred_at=now,
+        details={"from": current.value, "to": EnquiryStatus.CONVERTED.value, "via": "booking"},
+    )
+    return appointment
 
 
 def _get_or_404(session: Session, enquiry_id: int) -> Enquiry:
