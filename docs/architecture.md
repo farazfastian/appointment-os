@@ -29,6 +29,7 @@ flowchart LR
 | Module | Purpose | Public interface (`__init__.py`) | Owns tables | May depend on |
 | --- | --- | --- | --- | --- |
 | `enquiries` | Capture, inbox, status workflow, AI suggestions (proposals only) | `create_enquiry`, `list_enquiries`, `status_counts`, schemas and enums | `enquiry`, `enquiry_suggestion` | customers, business, governance |
+| `booking` *(Phase 2, ADR-0008, proposed)* | Slots and appointments; read-only `find_free_slots` for the AI | `find_free_slots`, `book_slot`, schemas | `slot`, `appointment` | business, governance |
 | `customers` | People who contact a business | `create_customer`, `get_customers`, `CustomerRead` | `customer` | governance |
 | `business` | Tenants, services, staff | `get_active_business_by_slug`, `list_services`, `get_service`, `list_staff`, schemas | `business`, `service`, `staff_member` | governance |
 | `governance` | Append-only audit trail and LLM call log | `record_audit_event`, `list_events_for`, `Actor`, `call_llm`, `list_ai_interactions_for` | `audit_event`, `ai_interaction` | nothing (uses `app/shared/llm`) |
@@ -37,7 +38,10 @@ flowchart LR
 flowchart LR
     enquiries --> customers
     enquiries --> business
+    enquiries --> booking
     enquiries --> governance
+    booking --> business
+    booking --> governance
     customers --> governance
     business --> governance
 ```
