@@ -1,16 +1,19 @@
 # Working rules for AI assistants on this repo
 
-Read `SPEC.md` (the index) and the module spec in `docs/spec/`, this file and the relevant code before changing anything. Architecture: `docs/architecture.md`. Decisions: `docs/adr/`.
+Read the feature's intent in `intent/`, `SPEC.md` (the index) and the module spec in `docs/spec/`, its Build Plan in `build-plans/`, this file and the relevant code before changing anything. Architecture: `docs/architecture.md`. Decisions: `docs/adr/`.
 
 ## Workflow (every feature)
 
-1. Read SPEC, CLAUDE and the code involved.
-2. Propose a plan and wait for the owner's approval. Implement only the approved scope.
-3. Build test-first: turn the story's Given/When/Then into failing tests, run them and see them fail, write the least code that passes, then refactor with tests green.
-4. Never edit a committed test to make code pass. If a test is wrong, fix it in its own commit and say why.
-5. Run all checks (below); fix failures.
-6. Update the module spec in `docs/spec/` (and the SPEC.md index), ADRs and `docs/` in the same PR as the code.
-7. Open a PR using the template, with a summary of changed files and check results. The owner reviews and merges.
+The flow is **Intent → Spec → Build Plan → Build and test**. This file holds the standing rules every step follows.
+
+1. **Intent.** A new feature or phase starts with `intent/<feature>.md` (what and why, no how). The owner corrects and accepts it. See `intent/README.md`.
+2. **Spec.** Derive the module spec in `docs/spec/<module>.md` (rules and Given/When/Then stories), the SPEC.md index and any ADRs from the accepted intent.
+3. **Build Plan.** For each story, write `build-plans/US-NN.md` (see `build-plans/README.md`) and wait for the owner's approval. Implement only the approved scope.
+4. Build test-first: turn the story's Given/When/Then into failing tests, run them and see them fail, write the least code that passes, then refactor with tests green.
+5. Never edit a committed test to make code pass. If a test is wrong, fix it in its own commit and say why. A hook in `.claude/settings.json` blocks Claude's file tools from editing committed files under `tests/`.
+6. Run all checks (below); fix failures.
+7. Update the module spec in `docs/spec/` (and the SPEC.md index), ADRs and `docs/` in the same PR as the code.
+8. Open a PR using the template, with a summary of changed files and check results. The owner reviews and merges.
 
 LLM features (Phase 1 onward) are eval-first: labelled cases and a pass threshold before the prompt. Code around the LLM is tested against a fake client.
 
