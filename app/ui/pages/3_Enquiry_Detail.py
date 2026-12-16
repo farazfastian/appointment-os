@@ -1,6 +1,7 @@
-"""One enquiry in full: customer, message, history, and moving it to its next status."""
+"""One enquiry in full: customer, message, AI help, booking, status and history."""
 
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import streamlit as st
 
@@ -122,6 +123,78 @@ if suggestion:
                         "time_of_day": time_of_day,
                     }
                 )
+
+st.subheader("Book")
+appointment = detail["appointment"]
+zone = ZoneInfo(business["timezone"])
+
+
+def local(value: str) -> datetime:
+    return datetime.fromisoformat(value).astimezone(zone)
+
+
+if appointment:
+    staff_names = {s["id"]: s["display_name"] for s in api.staff(tenant)}
+    service_names = {s["id"]: s["name"] for s in api.services(tenant)}
+    st.success(
+        f"Booked: {service_names.get(appointment['service_id'], 'service')} with "
+        f"{staff_names.get(appointment['staff_id'], 'staff')} on "
+        f"{local(appointment['starts_at']):%a %d %b %Y, %H:%M}"
+    )
+elif detail["status"] in ("converted", "closed"):
+    st.caption("This enquiry can't be booked in its current status.")
+else:
+    services = {s["name"]: s["id"] for s in api.services(tenant)}
+    names = list(services)
+    wanted = detail["preferred_service_name"]
+    service_col, day_col, time_col = st.columns(3)
+    service_name = service_col.selectbox(
+        "Service", names, index=names.index(wanted) if wanted in names else 0, key="book_service"
+    )
+    preferred = detail["preferred_date"]
+    day = day_col.date_input(
+        "Date", value=date.fromisoformat(preferred) if preferred else date.today(), key="book_day"
+    )
+    times = ["any", "morning", "afternoon", "evening"]
+    wanted_time = detail["preferred_time_of_day"]
+    time_of_day = time_col.selectbox(
+        "Time of day",
+        times,
+        index=times.index(wanted_time) if wanted_time in times else 0,
+        key="book_time",
+    )
+    try:
+        free = api.free_slots(
+            tenant, service_id=services[service_name], on=day.isoformat(), time_of_day=time_of_day
+        )
+    except ApiError as error:
+        st.error(error.message)
+        free = []
+    if not free:
+        st.info("No free slots for that service, date and time of day.")
+    else:
+        choice = st.selectbox(
+            "Free slots",
+            range(len(free)),
+            format_func=lambda i: f"{local(free[i]['starts_at']):%H:%M} · {free[i]['staff_name']}",
+        )
+        if st.button("Book this slot", type="primary"):
+            slot = free[choice]
+            try:
+                api.book_enquiry(
+                    tenant,
+                    enquiry_id,
+                    {
+                        "staff_id": staff_id,
+                        "practitioner_id": slot["staff_id"],
+                        "service_id": services[service_name],
+                        "starts_at": slot["starts_at"],
+                    },
+                )
+            except ApiError as error:
+                st.error(error.message)
+            else:
+                st.rerun()
 
 st.subheader("Change status")
 if detail["allowed_next"]:

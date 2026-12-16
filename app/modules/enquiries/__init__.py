@@ -10,6 +10,7 @@ from .extraction import (
 )
 from .models import ALLOWED_TRANSITIONS, EnquiryChannel, EnquiryStatus, TimeOfDay
 from .schemas import (
+    BookingRequest,
     EnquiryCreate,
     EnquiryDetail,
     EnquiryRead,
@@ -22,6 +23,7 @@ from .schemas import (
 from .service import (
     InvalidEnquiry,
     InvalidTransition,
+    book_enquiry,
     change_status,
     count_enquiries,
     create_enquiry,
@@ -41,6 +43,7 @@ __all__ = [
     "PROMPT_NAME",
     "PROMPT_VERSION",
     "AISuggestionFailed",
+    "BookingRequest",
     "EnquiryChannel",
     "EnquiryCreate",
     "EnquiryDetail",
@@ -57,6 +60,7 @@ __all__ = [
     "SuggestionDecision",
     "SuggestionRead",
     "TimeOfDay",
+    "book_enquiry",
     "build_request",
     "change_status",
     "count_enquiries",

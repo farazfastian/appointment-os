@@ -94,7 +94,7 @@ Field lists are a sketch; each story's Build Plan fixes them.
 
 Each story is a GitHub Issue. Each Given/When/Then line names the test that proves it. Test names are provisional until the story's Build Plan.
 
-### US-17 Book an enquiry into a free slot
+### US-17 Book an enquiry into a free slot · Done (in review, issue #30)
 
 As staff, I want to pick a free slot for an enquiry and book it, so the enquiry becomes a real appointment.
 
@@ -103,6 +103,8 @@ As staff, I want to pick a free slot for an enquiry and book it, so the enquiry 
 - Given a block already taken, then booking it is 409 `slot_taken` and nothing changes. `test_cannot_double_book`
 - Given another business's slot, staff or enquiry, then 404 or 422 and nothing changes. `test_cross_tenant_booking_is_refused`
 - Free-slot queries never return another business's slots. `test_free_slots_stay_within_business`
+
+As built: `GET /api/v1/booking/free-slots?service_id&date&time_of_day` and `POST /api/v1/enquiries/{id}/booking` with `staff_id` (who books), `practitioner_id`, `service_id` and `starts_at`. Booking converts the enquiry from any open status (new, in review, awaiting customer, contacted); a converted or closed enquiry is 409 `invalid_transition`. A start that isn't on a block, or without enough back-to-back blocks before closing, is 422 naming `starts_at`. Free slots never start in the past. Seeding makes slots for 21 days from today; after a schema change run `uv run python scripts/reset_db.py`. The enquiry page has a **Book** section. Extra tests: `test_free_slots_filter_by_time_of_day[...]`, `test_free_slots_with_any_time_of_day_return_the_whole_day`, `test_free_slots_never_start_in_the_past`, `test_booking_needs_a_real_free_start`, `test_cannot_book_a_converted_or_closed_enquiry`, `test_seed_makes_slots_within_opening_hours`, `test_free_slots_route_needs_a_tenant_and_a_service_of_this_business`.
 
 ### US-18 Measure how well the AI proposes a slot
 

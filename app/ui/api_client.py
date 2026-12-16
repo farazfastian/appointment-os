@@ -32,6 +32,7 @@ class ApiClient:
         *,
         tenant: str | None = None,
         json: Any = None,
+        params: dict[str, Any] | None = None,
         timeout: float | None = None,
     ) -> Any:
         headers = {"X-Tenant": tenant} if tenant else {}
@@ -41,6 +42,7 @@ class ApiClient:
                 f"{self._base_url}{path}",
                 headers=headers,
                 json=json,
+                params=params,
                 timeout=timeout or self._timeout,
             )
         except httpx.TransportError as exc:
@@ -93,4 +95,18 @@ class ApiClient:
         self, tenant: str, enquiry_id: int, suggestion_id: int, body: dict[str, Any]
     ) -> dict[str, Any]:
         path = f"/api/v1/enquiries/{enquiry_id}/suggestion/{suggestion_id}/decision"
+        return dict(self._request("POST", path, tenant=tenant, json=body))
+
+    def free_slots(
+        self, tenant: str, *, service_id: int, on: str, time_of_day: str | None
+    ) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {"service_id": service_id, "date": on}
+        if time_of_day:
+            params["time_of_day"] = time_of_day
+        return list(
+            self._request("GET", "/api/v1/booking/free-slots", tenant=tenant, params=params)
+        )
+
+    def book_enquiry(self, tenant: str, enquiry_id: int, body: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/v1/enquiries/{enquiry_id}/booking"
         return dict(self._request("POST", path, tenant=tenant, json=body))

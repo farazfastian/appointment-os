@@ -72,26 +72,29 @@ source_modules = ["app.shared"]
 forbidden_modules = ["app.modules", "app.api", "app.ui", "app.main", "app.seed"]
 
 [[tool.importlinter.contracts]]
-name = "Modules depend one way: enquiries > customers | business > governance"
+name = "Modules depend one way: enquiries > booking > customers | business > governance"
 type = "layers"
 containers = ["app.modules"]
-layers = ["enquiries", "customers | business", "governance"]
+layers = ["enquiries", "booking", "customers | business", "governance"]
 
 [[tool.importlinter.contracts]]
 name = "Modules use each other's public interface only"
 type = "forbidden"
 source_modules = [
     "app.modules.enquiries",
+    "app.modules.booking",
     "app.modules.customers",
     "app.modules.business",
     "app.modules.governance",
 ]
 forbidden_modules = [
     "app.modules.enquiries.repository",
+    "app.modules.booking.repository",
     "app.modules.customers.repository",
     "app.modules.business.repository",
     "app.modules.governance.repository",
     "app.modules.enquiries.models",
+    "app.modules.booking.models",
     "app.modules.customers.models",
     "app.modules.business.models",
     "app.modules.governance.models",
@@ -101,6 +104,8 @@ ignore_imports = [
     "app.modules.enquiries.* -> app.modules.enquiries.models",
     "app.modules.enquiries.* -> app.modules.enquiries.repository",
     "app.modules.enquiries -> app.modules.enquiries.models",
+    "app.modules.booking.* -> app.modules.booking.models",
+    "app.modules.booking.* -> app.modules.booking.repository",
     "app.modules.customers.* -> app.modules.customers.models",
     "app.modules.customers.* -> app.modules.customers.repository",
     "app.modules.business.* -> app.modules.business.models",

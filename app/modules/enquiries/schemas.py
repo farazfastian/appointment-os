@@ -3,6 +3,7 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
+from app.modules.booking import AppointmentRead
 from app.shared.phone import normalise_phone
 
 from .models import EnquiryChannel, EnquiryStatus, SuggestionStatus, TimeOfDay
@@ -109,6 +110,25 @@ class EnquiryDetail(EnquiryRead):
     history: list[HistoryEntry]
     suggestion: SuggestionRead | None = None
     ai_calls: list[AICallRead] = []
+    appointment: AppointmentRead | None = None
+
+
+class BookingRequest(BaseModel):
+    """Staff book an enquiry into a free slot (US-17)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    staff_id: int  # who is booking
+    practitioner_id: int  # whose time is booked
+    service_id: int
+    starts_at: datetime
+
+    @field_validator("starts_at")
+    @classmethod
+    def _aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            raise ValueError("Give the start time with its timezone.")
+        return value
 
 
 class StatusChange(BaseModel):
