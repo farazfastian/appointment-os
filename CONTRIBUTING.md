@@ -5,7 +5,7 @@
 Intent → Spec → Build Plan → Build and test.
 
 1. **Intent.** A new feature or phase starts as `intent/<feature>.md`: the problem, the outcome wanted and the constraints, in plain language. The owner accepts it.
-2. **Spec.** The module spec in `docs/spec/<module>.md` gets the rules and user stories with Given/When/Then acceptance criteria; ADRs record decisions.
+2. **Spec.** The module spec in `docs/spec/<module>.md` gets the rules and user stories with Given/When/Then acceptance criteria; ADRs record decisions. Each module spec carries a Mermaid sequence diagram of its main flow and an ER diagram of its tables.
 3. **Story.** Each story is a GitHub Issue with its Given/When/Then criteria.
 4. **Build Plan.** `build-plans/US-NN.md` is approved before any code is written.
 5. **Branch.** `feat/US-07-status-change` (or `fix/`, `docs/`, `chore/`), short-lived, from `main`.
