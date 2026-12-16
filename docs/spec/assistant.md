@@ -40,11 +40,17 @@ Eval set: `evals/extraction/cases.jsonl`, 30 synthetic cases across both busines
 
 As the builder, I want the eval report to show what the model answered on each miss, so I can tell a bad prompt from a bad label, and a prompt v2 that fixes the misses v1 showed on Groq `openai/gpt-oss-20b` (urgency 22/25, date 24/25).
 
-Prompt v2 (`app/shared/llm/prompts/enquiry_extraction/v2.md`) changes two rules and copies no eval case: "soon" needs a stated reason within about 7 days (an event, or a dental problem without pain), an event further away such as a wedding next month is routine, and urgency is judged only from the genuine need; "next <weekday>" or "agle hafte <weekday>" is that weekday in the next Monday-to-Sunday week. The app keeps v1 until v2 scores at least as well on the same model; switching is a one-line change to `PROMPT_VERSION`.
+Prompt v2 (`app/shared/llm/prompts/enquiry_extraction/v2.md`) changes two rules and copies no eval case: "soon" needs a stated reason within about 7 days (an event, or a dental problem without pain), an event further away such as a wedding next month is routine, and urgency is judged only from the genuine need; "next <weekday>" or "agle hafte <weekday>" is that weekday in the next Monday-to-Sunday week. The app keeps v1 until a new version scores at least as well on the same model; switching is a one-line change to `PROMPT_VERSION`.
 
 - Given failing answers, then the report lists each miss as `case id: field expected X, got Y`, values only, never message text. `test_report_shows_expected_and_actual_values_for_failures`
 - Given perfect answers, then no miss lines are shown. `test_report_lists_no_details_when_all_correct`
 - Prompt v2 loads by version and defines next week as the next calendar week. `test_prompt_v2_exists_and_defines_next_week`
+
+v2 result (Groq `openai/gpt-oss-20b`, 2026-12-16): urgency 25/30, because near dates without a reason were called "soon", and the model miscounted weekdays (gave a Sunday for "agle hafte Monday"). So v3 makes a near date alone routine, and every request now carries a calendar: the next 21 days with weekday and week labels (this week, next week, ...), so the model looks a date up instead of counting.
+
+- Given a request, then it lists the next 21 days from the business-timezone date, each with its weekday and week label, today marked. `test_request_lists_the_next_three_weeks_with_weekdays_and_week_labels`, `test_calendar_uses_the_business_timezone_date`
+- Given an injection case whose flag is missing, then the report shows it as a miss. `test_report_shows_a_missing_injection_flag`
+- Prompt v3 tells the model to use the calendar. `test_prompt_v3_tells_the_model_to_use_the_calendar`
 
 ### US-14 Call any LLM provider through one logged gateway · Done
 
