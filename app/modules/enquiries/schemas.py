@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
@@ -45,6 +45,7 @@ class EnquiryRead(BaseModel):
     preferred_date: date | None
     preferred_time_of_day: TimeOfDay | None
     status: EnquiryStatus
+    urgency: str | None = None
     received_at: datetime
     status_changed_at: datetime
 
@@ -78,6 +79,19 @@ class AICallRead(BaseModel):
 
     outcome: str
     prompt_version: str
+
+
+class SuggestionDecision(BaseModel):
+    """Staff's decision on a suggestion. For `edit`, any field given replaces the AI's value."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    staff_id: int
+    decision: Literal["accept", "edit", "reject"]
+    service_id: int | None = None
+    urgency: Literal["routine", "soon", "urgent"] | None = None
+    preferred_date: date | None = None
+    time_of_day: TimeOfDay | None = None
 
 
 class SuggestRequest(BaseModel):

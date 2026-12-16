@@ -88,3 +88,9 @@ class ApiClient:
         path = f"/api/v1/enquiries/{enquiry_id}/suggestion"
         body = {"staff_id": staff_id}
         return dict(self._request("POST", path, tenant=tenant, json=body, timeout=90.0))
+
+    def decide_suggestion(
+        self, tenant: str, enquiry_id: int, suggestion_id: int, body: dict[str, Any]
+    ) -> dict[str, Any]:
+        path = f"/api/v1/enquiries/{enquiry_id}/suggestion/{suggestion_id}/decision"
+        return dict(self._request("POST", path, tenant=tenant, json=body))

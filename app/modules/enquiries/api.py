@@ -15,6 +15,7 @@ from .schemas import (
     EnquiryDetail,
     EnquiryRead,
     StatusChange,
+    SuggestionDecision,
     SuggestionRead,
     SuggestRequest,
 )
@@ -91,3 +92,18 @@ def suggest_fields(
         raise
     db.commit()
     return suggestion
+
+
+@router.post("/{enquiry_id}/suggestion/{suggestion_id}/decision")
+def decide_suggestion(
+    enquiry_id: int,
+    suggestion_id: int,
+    decision: SuggestionDecision,
+    db: DbSession,
+    _tenant: CurrentTenant,
+    clock: CurrentClock,
+) -> EnquiryRead:
+    """Staff accept, edit or reject an AI suggestion. Only this changes the enquiry (US-16)."""
+    updated = suggestions.decide_suggestion(db, enquiry_id, suggestion_id, decision, clock=clock)
+    db.commit()
+    return updated

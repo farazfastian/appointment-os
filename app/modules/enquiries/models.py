@@ -81,6 +81,7 @@ class Enquiry(TenantScoped, TimestampMixin, Base):
     preferred_time_of_day: Mapped[str | None] = mapped_column(String(20))
     status: Mapped[str] = mapped_column(String(30), default=EnquiryStatus.NEW.value, index=True)
     assigned_staff_id: Mapped[int | None] = mapped_column(Integer)
+    urgency: Mapped[str | None] = mapped_column(String(20))  # set only by a staff decision
     received_at: Mapped[datetime] = mapped_column(UTCDateTime())
     status_changed_at: Mapped[datetime] = mapped_column(UTCDateTime())
 
@@ -114,3 +115,5 @@ class EnquirySuggestion(TenantScoped, Base):
     injection_suspected: Mapped[bool] = mapped_column(Boolean)
     model: Mapped[str] = mapped_column(String(80))
     prompt_version: Mapped[str] = mapped_column(String(20))
+    decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    decided_by: Mapped[int | None] = mapped_column(Integer)
