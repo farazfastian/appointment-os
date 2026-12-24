@@ -29,8 +29,9 @@ Delivered as a walking skeleton first, then one small PR per story (see `SPEC.md
 | Phase 1: suggest fields | US-15 | Done |
 | Phase 1: accept, edit or reject | US-16 | Done |
 | Phase 1: prompt v3 and a passing eval run on a real model | US-15b | Done (PASS on Groq gpt-oss-20b, 2026-12-16) |
-| Phase 2: book an enquiry into a free slot | US-17 | In review |
-| Phase 2: slot-proposal eval, AI proposes a slot by tool use, approve or reject | US-18 to US-20 | Planned |
+| Phase 2: book an enquiry into a free slot | US-17 | Done |
+| Phase 2: slot-proposal eval set | US-18 | In review |
+| Phase 2: AI proposes a slot by tool use, approve or reject | US-19, US-20 | Planned |
 
 **Later** (deferred on 2026-12-09: this is a learning POC, so only what the AI phases need is built now): inbox filters (US-05), close reasons and reopen notes (US-08), staff-logged phone and walk-in enquiries (US-09), audit trail views and the remaining audit tests (US-10).
 
