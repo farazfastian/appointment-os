@@ -88,7 +88,28 @@ erDiagram
     }
 ```
 
-Field lists are a sketch; each story's Build Plan fixes them.
+SLOT and APPOINTMENT are as built in US-17; SLOT_PROPOSAL is fixed by US-20's Build Plan.
+
+How the slot-proposal eval runs (US-18). No database: the proposer only sees a fixed fake calendar, so every run is comparable.
+
+```mermaid
+sequenceDiagram
+    participant Runner as run_slot_proposal
+    participant Cases as cases.jsonl (20 labelled)
+    participant P as proposer (stub now, LLM in US-19)
+    participant Cal as fake calendar (calendar.json)
+    participant Score as scorer
+    Runner->>Cases: load cases
+    loop each case
+        Runner->>P: business, received time, message, known fields, find_free_slots tool
+        P->>Cal: find_free_slots(service, date, time_of_day)
+        Cal-->>P: free starts for this business, after arrival
+        P-->>Runner: proposal (slot, or route to staff)
+        Runner->>Score: proposal vs label and calendar
+    end
+    Score-->>Runner: valid 100%, match 90%, routing 100%, injection 100%
+    Runner-->>Runner: print report (ids and values only), exit 0 pass / 1 fail / 2 inconclusive
+```
 
 ## Stories
 
