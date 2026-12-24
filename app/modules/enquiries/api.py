@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import Tenant, get_clock, get_db, get_llm_client, get_tenant
+from app.modules.booking import AppointmentRead
 from app.modules.governance import Actor
 from app.shared.clock import Clock
 from app.shared.llm import LLMClient
@@ -11,6 +12,7 @@ from app.shared.llm import LLMClient
 from . import service, suggestions
 from .models import EnquiryChannel, EnquiryStatus
 from .schemas import (
+    BookingRequest,
     EnquiryCreate,
     EnquiryDetail,
     EnquiryRead,
@@ -107,3 +109,17 @@ def decide_suggestion(
     updated = suggestions.decide_suggestion(db, enquiry_id, suggestion_id, decision, clock=clock)
     db.commit()
     return updated
+
+
+@router.post("/{enquiry_id}/booking", status_code=status.HTTP_201_CREATED)
+def book_enquiry(
+    enquiry_id: int,
+    request: BookingRequest,
+    db: DbSession,
+    _tenant: CurrentTenant,
+    clock: CurrentClock,
+) -> AppointmentRead:
+    """Staff book a free slot for an enquiry; the enquiry becomes converted (US-17)."""
+    appointment = service.book_enquiry(db, enquiry_id, request, clock=clock)
+    db.commit()
+    return appointment

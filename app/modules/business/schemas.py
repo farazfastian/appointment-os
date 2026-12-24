@@ -9,6 +9,7 @@ class BusinessRead(BaseModel):
     name: str
     vertical: str
     timezone: str
+    opening_hours: dict[str, list[str] | None]
 
 
 class ServiceRead(BaseModel):

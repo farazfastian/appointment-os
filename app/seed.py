@@ -4,10 +4,12 @@ import json
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.modules import booking
 from app.modules.business.models import Business, Service, StaffMember
 from app.modules.enquiries import (
     EnquiryChannel,
@@ -36,6 +38,9 @@ def seed_all(factory: sessionmaker[Session], clock: Clock) -> None:
             _upsert_catalogue(session, spec)
             if count_enquiries(session) == 0:
                 _seed_enquiries(session, enquiries.get(spec["slug"], []), clock)
+            if not booking.has_slots(session):
+                today = clock.now().astimezone(ZoneInfo(spec["timezone"])).date()
+                booking.generate_slots(session, start=today)
             session.commit()
 
 

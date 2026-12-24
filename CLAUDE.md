@@ -38,7 +38,7 @@ If a command fails, diagnose it and propose a fix before continuing.
 ## Architecture rules
 
 - Modular monolith (ADR-0001). Modules live in `app/modules/<name>/` with `api.py`, `service.py`, `repository.py`, `models.py`, `schemas.py`.
-- A module's public interface is its `__init__.py`. Other modules use only that; never another module's repository or models. Dependencies point one way: `enquiries -> customers | business -> governance`. `import-linter` enforces this.
+- A module's public interface is its `__init__.py`. Other modules use only that; never another module's repository or models. Dependencies point one way: `enquiries -> booking -> customers | business -> governance`. `import-linter` enforces this.
 - Each module owns its tables. No cross-module joins in repositories.
 - `app/shared/` imports no module. The UI talks to the backend only through `app/ui/api_client.py` over HTTP (ADR-0003).
 - One unit of work per request. Services flush, never commit; write routes commit once at the end.

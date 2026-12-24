@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, session_factory
 from app.api.errors import install_error_handlers
+from app.modules.booking.api import router as booking_router
 from app.modules.business.api import router as business_router
 from app.modules.enquiries.api import router as enquiries_router
 from app.shared.db import Base
@@ -31,6 +32,7 @@ def create_app(*, create_tables: bool = False) -> FastAPI:
     install_error_handlers(app)
     app.include_router(business_router)
     app.include_router(enquiries_router)
+    app.include_router(booking_router)
 
     @app.get("/health", tags=["health"])
     def health(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:

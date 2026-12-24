@@ -29,7 +29,9 @@ One meaning per term, used the same way in code, docs and the UI. Terms marked *
 | Draft *(later, Phase 1)* | A reply written by the LLM that staff must approve, edit or reject before it counts as sent. | `Message` |
 | Approval *(later, Phase 1)* | A staff decision on a draft or consequential action, recorded with who and when. | `MessageApproval` |
 | AI interaction *(later, Phase 1)* | One logged LLM call: prompt, response, model, tokens, latency, cost. | `AIInteraction` |
-| Appointment *(later, Phase 2)* | A booked slot for one customer, one service and one staff member, with its own status workflow. | `Appointment` |
+| Slot | A 30-minute block of one practitioner's time inside opening hours, pre-made 21 days ahead. Free until an appointment takes it. | `Slot` (US-17) |
+| Free slot | A start time where one practitioner has enough back-to-back free blocks for a service (a 45-minute service needs two). | `FreeSlot` (US-17) |
+| Appointment | A booked visit: one customer, one service, one practitioner, a start and an end. Status `booked` for now; more statuses later. | `Appointment` (US-17) |
 | Approved knowledge *(later, Phase 3)* | The business documents the assistant may answer from: services, prices, hours, policies, FAQs. | `KnowledgeDocument` |
 
 ## Enquiry status
