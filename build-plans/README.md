@@ -14,6 +14,8 @@ Story: docs/spec/<module>.md · Issue: #N · Status: draft | approved · Date: <
 <!-- Files to add or change, and what each change does. -->
 ## Data and tenancy
 <!-- New tables or columns, migrations, isolation tests. -->
+## Diagrams
+<!-- Which sequence or ER diagram in the module spec this story adds or updates. -->
 ## Out of scope
 ## Risks and open questions
 ```
