@@ -107,6 +107,12 @@ class ApiClient:
             self._request("GET", "/api/v1/booking/free-slots", tenant=tenant, params=params)
         )
 
+    def propose_slot(self, tenant: str, enquiry_id: int, *, staff_id: int) -> dict[str, Any]:
+        """Ask the AI to propose a slot (US-19). Several model calls, so a longer timeout."""
+        path = f"/api/v1/enquiries/{enquiry_id}/slot-proposal"
+        body = {"staff_id": staff_id}
+        return dict(self._request("POST", path, tenant=tenant, json=body, timeout=120.0))
+
     def book_enquiry(self, tenant: str, enquiry_id: int, body: dict[str, Any]) -> dict[str, Any]:
         path = f"/api/v1/enquiries/{enquiry_id}/booking"
         return dict(self._request("POST", path, tenant=tenant, json=body))

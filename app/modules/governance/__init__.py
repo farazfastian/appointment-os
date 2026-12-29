@@ -1,6 +1,6 @@
 """Governance module: the append-only audit trail and the LLM call log. Public interface below."""
 
-from .ai import call_llm, list_ai_interactions_for
+from .ai import LoggedLLMClient, call_llm, list_ai_interactions_for
 from .schemas import Actor, ActorType, AIInteractionRead, AIOutcome, AuditEventRead
 from .service import list_events_for, record_audit_event
 
@@ -10,6 +10,7 @@ __all__ = [
     "Actor",
     "ActorType",
     "AuditEventRead",
+    "LoggedLLMClient",
     "call_llm",
     "list_ai_interactions_for",
     "list_events_for",

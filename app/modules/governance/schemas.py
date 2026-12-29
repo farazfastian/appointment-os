@@ -68,3 +68,4 @@ class AIInteractionRead(BaseModel):
     input_tokens: int | None
     output_tokens: int | None
     error: str | None = None
+    tool_calls: int | None = None

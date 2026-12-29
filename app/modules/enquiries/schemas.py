@@ -3,7 +3,7 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
-from app.modules.booking import AppointmentRead
+from app.modules.booking import AppointmentRead, SlotProposalRead
 from app.shared.phone import normalise_phone
 
 from .models import EnquiryChannel, EnquiryStatus, SuggestionStatus, TimeOfDay
@@ -101,6 +101,14 @@ class SuggestRequest(BaseModel):
     staff_id: int
 
 
+class ProposeSlotRequest(BaseModel):
+    """Staff ask the AI to propose a slot (US-19)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    staff_id: int
+
+
 class EnquiryDetail(EnquiryRead):
     """One enquiry in full, for staff: contact details, next statuses, history and AI help."""
 
@@ -111,6 +119,7 @@ class EnquiryDetail(EnquiryRead):
     suggestion: SuggestionRead | None = None
     ai_calls: list[AICallRead] = []
     appointment: AppointmentRead | None = None
+    slot_proposal: SlotProposalRead | None = None
 
 
 class BookingRequest(BaseModel):

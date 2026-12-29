@@ -48,6 +48,6 @@ See `docs/delivery-roadmap.md` for phases and `docs/architecture.md` for structu
 | US-15 | Suggest fields for an enquiry | [assistant](docs/spec/assistant.md) | Done |
 | US-16 | Accept, edit or reject a suggestion | [assistant](docs/spec/assistant.md) | Done |
 | US-17 | Book an enquiry into a free slot | [booking](docs/spec/booking.md) | Done |
-| US-18 | Measure how well the AI proposes a slot | [booking](docs/spec/booking.md) | Done (in review) |
-| US-19 | The AI proposes a slot by calling a tool | [booking](docs/spec/booking.md) | Planned |
+| US-18 | Measure how well the AI proposes a slot | [booking](docs/spec/booking.md) | Done |
+| US-19 | The AI proposes a slot by calling a tool | [booking](docs/spec/booking.md) | Done (in review) |
 | US-20 | Approve, change or reject a proposed slot | [booking](docs/spec/booking.md) | Planned |

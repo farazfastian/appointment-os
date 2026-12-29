@@ -19,6 +19,7 @@ from app.modules.governance import (
 )
 from app.shared.clock import Clock
 from app.shared.errors import DomainError, NotFound
+from app.shared.llm import LLMClient
 
 from . import repository
 from .models import (
@@ -129,6 +130,7 @@ def get_enquiry_detail(session: Session, enquiry_id: int) -> EnquiryDetail:
             for call in list_ai_interactions_for(session, "enquiry", enquiry.id)
         ],
         appointment=booking.appointment_for_enquiry(session, enquiry.id),
+        slot_proposal=booking.latest_proposal_for_enquiry(session, enquiry.id),
     )
 
 
@@ -228,6 +230,29 @@ def book_enquiry(
         details={"from": current.value, "to": EnquiryStatus.CONVERTED.value, "via": "booking"},
     )
     return appointment
+
+
+def propose_slot(
+    session: Session, enquiry_id: int, *, staff_id: int, client: LLMClient, clock: Clock
+) -> booking.SlotProposalResult:
+    """Staff ask the AI to propose one slot (US-19). Stored as a proposal, never booked.
+
+    Raises booking.AIProposalFailed when the model fails; the calls are logged either way,
+    so the caller should commit before re-raising.
+    """
+    enquiry = _get_or_404(session, enquiry_id)
+    if staff_id not in {s.id for s in business.list_staff(session)}:
+        raise InvalidEnquiry("staff_id", "Choose a staff member of this business.")
+    return booking.propose_slot(
+        session,
+        enquiry_id=enquiry.id,
+        message=enquiry.message,
+        received_at=enquiry.received_at,
+        known_service_id=enquiry.preferred_service_id,
+        known_urgency=enquiry.urgency,
+        client=client,
+        clock=clock,
+    )
 
 
 def _get_or_404(session: Session, enquiry_id: int) -> Enquiry:

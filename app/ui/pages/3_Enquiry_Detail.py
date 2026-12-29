@@ -144,6 +144,40 @@ if appointment:
 elif detail["status"] in ("converted", "closed"):
     st.caption("This enquiry can't be booked in its current status.")
 else:
+    st.markdown("**AI slot proposal**")
+    st.caption(
+        "The AI searches free slots with a read-only tool and proposes one. "
+        "Nothing is booked: book it below if it looks right."
+    )
+    outcome_messages = {
+        "routed_to_staff": "Routed to staff: urgent or needs staff review, so the AI didn't "
+        "propose a slot. Please pick one yourself.",
+        "no_valid_proposal": "The AI didn't find a valid slot. Please pick one yourself.",
+    }
+    if st.button("Propose slot"):
+        with st.spinner("Asking the AI..."):
+            try:
+                result = api.propose_slot(tenant, enquiry_id, staff_id=staff_id)
+            except ApiError as error:
+                st.error(error.message)
+            else:
+                if result["outcome"] == "proposed":
+                    st.rerun()
+                st.info(outcome_messages[result["outcome"]])
+    proposal = detail["slot_proposal"]
+    if proposal and proposal["status"] == "proposed":
+        if proposal["injection_suspected"]:
+            st.warning(
+                "The message seemed to contain instructions for the AI. They were ignored; "
+                "check the proposal carefully."
+            )
+        st.info(
+            f"Proposed: {proposal['service_name']} with {proposal['staff_name']} on "
+            f"{local(proposal['starts_at']):%a %d %b %Y, %H:%M}"
+        )
+        st.caption(f"model {proposal['model']} · prompt {proposal['prompt_version']}")
+
+    st.markdown("**Pick a slot**")
     services = {s["name"]: s["id"] for s in api.services(tenant)}
     names = list(services)
     wanted = detail["preferred_service_name"]
