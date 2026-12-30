@@ -30,7 +30,7 @@ LLM features (Phase 1 onward) are eval-first: labelled cases and a pass threshol
 | Lint / format | `uv run ruff check .` / `uv run ruff format .` |
 | Types | `uv run mypy app evals` |
 | Extraction eval | `uv run python -m evals.run_extraction` |
-| Slot-proposal eval | `uv run python -m evals.run_slot_proposal --proposer stub` (real model: `--proposer llm --delay 5`) |
+| Slot-proposal eval | `uv run python -m evals.run_slot_proposal --proposer stub` (real model: `--proposer llm --delay 20`) |
 | Import boundaries | `uv run lint-imports` |
 | Git hooks | `uv run pre-commit install` |
 
