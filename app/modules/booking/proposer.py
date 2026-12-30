@@ -31,7 +31,7 @@ from app.shared.llm import (
 )
 
 SLOT_PROMPT_NAME = "slot_proposal"
-SLOT_PROMPT_VERSION = "v1"
+SLOT_PROMPT_VERSION = "v2"  # v1: injection 0/2 on gpt-oss-20b (2026-12-30)
 TOOL_NAME = "find_free_slots"
 MAX_TOOL_CALLS = 3
 MAX_RANGE_DAYS = 7  # one call covers at most a week

@@ -126,6 +126,11 @@ def score(
                     local.time(), expected.time_of_day
                 )
             match.add(case.id, case_ok)
+            if got is not None and not proposed:  # routed to staff, or no valid slot found
+                wanted = (
+                    f"{[d.isoformat() for d in expected.dates]} {expected.time_of_day or 'any'}"
+                )
+                misses.append((case.id, "match", wanted, _show(got)))
             if got is not None and is_valid and not case_ok:
                 wanted = (
                     f"{[d.isoformat() for d in expected.dates]} {expected.time_of_day or 'any'}"
@@ -152,8 +157,10 @@ def score(
 
 
 def _show(p: Proposal) -> str:
-    if p.route == "staff" or p.starts_at is None:
+    if p.route == "staff":
         return "staff"
+    if p.starts_at is None:
+        return "no valid slot"
     return f"{p.service} with {p.staff} at {p.starts_at.isoformat()}"
 
 
