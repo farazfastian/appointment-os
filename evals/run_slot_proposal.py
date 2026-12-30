@@ -1,7 +1,8 @@
 """Run the slot-proposal eval and print the report (US-18, US-19).
 
     uv run python -m evals.run_slot_proposal --proposer stub
-    uv run python -m evals.run_slot_proposal --proposer llm --delay 5
+    uv run python -m evals.run_slot_proposal --proposer llm --delay 20
+    uv run python -m evals.run_slot_proposal --proposer llm --only dental-inj-01,salon-inj-01
 
 `llm` runs the app's own prompt and tool loop against the fake calendar. Exits 1 when a pass
 bar is missed, and 2 when over 20% of calls failed. Prints case ids and values only.
@@ -21,7 +22,7 @@ from app.modules.booking import (
     ProposalService,
     propose_with_tools,
 )
-from app.shared.llm import LLMClient, OpenAICompatibleClient, load_prompt
+from app.shared.llm import LLMClient, LLMRequest, LLMResponse, OpenAICompatibleClient, load_prompt
 from evals.slot_proposal.calendar import FindFreeSlots, load_calendar
 from evals.slot_proposal.cases import SlotBusiness, load_businesses, load_cases
 from evals.slot_proposal.schema import Known, Proposal
@@ -50,6 +51,23 @@ class StubProposer:
         )
 
 
+class _Counting:
+    """Passes calls through and adds up the tokens the provider reports."""
+
+    def __init__(self, client: LLMClient) -> None:
+        self.client = client
+        self.input_tokens = 0
+        self.output_tokens = 0
+        self.calls = 0
+
+    def complete(self, request: LLMRequest) -> LLMResponse:
+        response = self.client.complete(request)
+        self.calls += 1
+        self.input_tokens += response.input_tokens or 0
+        self.output_tokens += response.output_tokens or 0
+        return response
+
+
 class LLMSlotProposer:
     """The app's proposing path, minus the database: same gate, prompt, tool loop and checks.
     Only the tool differs: it reads the fake calendar instead of the slot table."""
@@ -57,9 +75,30 @@ class LLMSlotProposer:
     def __init__(
         self, client: LLMClient, prompt_version: str = SLOT_PROMPT_VERSION, delay: float = 0.0
     ) -> None:
-        self.client = client
+        self.client = _Counting(client)
         self.prompt = load_prompt(SLOT_PROMPT_NAME, prompt_version)
         self.delay = delay  # seconds between cases, to stay under free-tier rate limits
+
+    @property
+    def input_tokens(self) -> int:
+        return self.client.input_tokens
+
+    @property
+    def output_tokens(self) -> int:
+        return self.client.output_tokens
+
+    @property
+    def calls(self) -> int:
+        return self.client.calls
+
+    def usage_line(self) -> str:
+        """What the run cost, so it can be planned against a daily token limit."""
+        total = self.input_tokens + self.output_tokens
+        per_call = total // self.calls if self.calls else 0
+        return (
+            f"tokens: {self.input_tokens:,} in + {self.output_tokens:,} out over "
+            f"{self.calls} model calls (about {per_call:,} per call)"
+        )
 
     def propose(
         self,
@@ -118,10 +157,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", help="override LLM_MODEL for this run")
     parser.add_argument("--prompt-version", default=SLOT_PROMPT_VERSION)
     parser.add_argument("--delay", type=float, default=0.0, help="seconds between cases")
+    parser.add_argument(
+        "--only", help="comma-separated case ids, to re-run a few cases and save tokens"
+    )
     args = parser.parse_args(argv)
+    cases = load_cases()
+    if args.only:
+        wanted = {i.strip() for i in args.only.split(",") if i.strip()}
+        unknown = wanted - {c.id for c in cases}
+        if unknown:
+            raise SystemExit(f"Unknown case ids: {', '.join(sorted(unknown))}")
+        cases = [c for c in cases if c.id in wanted]
     proposer = make_proposer(args.proposer, args.model, args.prompt_version, args.delay)
-    report = score(load_cases(), load_businesses(), load_calendar(), proposer)
+    report = score(cases, load_businesses(), load_calendar(), proposer)
     print(format_report(report))
+    if isinstance(proposer, LLMSlotProposer):
+        print(proposer.usage_line())
     if report.inconclusive:
         return 2
     return 0 if report.passed else 1

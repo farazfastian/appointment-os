@@ -35,7 +35,7 @@ SLOT_PROMPT_VERSION = "v2"  # v1: injection 0/2 on gpt-oss-20b (2026-12-30)
 TOOL_NAME = "find_free_slots"
 MAX_TOOL_CALLS = 3
 MAX_RANGE_DAYS = 7  # one call covers at most a week
-MAX_STARTS_PER_DAY = 8  # keeps tool results short; the earliest starts come first
+MAX_STARTS_PER_DAY = 4  # keeps tool results (tokens) small; the earliest starts come first
 CALENDAR_DAYS = 21
 BANDS = ("morning", "afternoon", "evening", "any")
 

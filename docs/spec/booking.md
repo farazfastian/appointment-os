@@ -17,7 +17,7 @@ Minimal booking, plus the AI proposing a slot by **calling a tool**. Staff appro
 | No double-booking | A block belongs to at most one appointment. Booking a taken block is 409 `slot_taken`. |
 | Appointment | One customer, one service, one staff member, a start and end time, status `booked`. Other statuses are Later. |
 | Converted | Booking from an enquiry sets it to `converted` in the same transaction, with audit events for both. |
-| AI tool | `find_free_slots(service, from_date, to_date, time_of_day)` is read-only, sees only the current business, covers at most 7 days per call and lists up to 8 earliest starts per day (an empty list means that day is full). Staff-review services are not offered. The model may call it at most 3 times per proposal (decided 2026-12-28: a date range, so one call covers "next week" or a full day plus the following days). |
+| AI tool | `find_free_slots(service, from_date, to_date, time_of_day)` is read-only, sees only the current business, covers at most 7 days per call and lists up to 4 earliest starts per day (an empty list means that day is full). Staff-review services are not offered. The model may call it at most 3 times per proposal (decided 2026-12-28: a date range, so one call covers "next week" or a full day plus the following days). |
 | AI never books | A proposal is stored as `proposed`. Only a staff approval creates the appointment. |
 | Times | Asia/Karachi. |
 
