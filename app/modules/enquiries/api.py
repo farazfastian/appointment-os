@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import Tenant, get_clock, get_db, get_llm_client, get_tenant
-from app.modules.booking import AppointmentRead
+from app.modules.booking import AIProposalFailed, AppointmentRead, SlotProposalResult
 from app.modules.governance import Actor
 from app.shared.clock import Clock
 from app.shared.llm import LLMClient
@@ -16,6 +16,7 @@ from .schemas import (
     EnquiryCreate,
     EnquiryDetail,
     EnquiryRead,
+    ProposeSlotRequest,
     StatusChange,
     SuggestionDecision,
     SuggestionRead,
@@ -123,3 +124,29 @@ def book_enquiry(
     appointment = service.book_enquiry(db, enquiry_id, request, clock=clock)
     db.commit()
     return appointment
+
+
+@router.post("/{enquiry_id}/slot-proposal")
+def propose_slot(
+    enquiry_id: int,
+    request: ProposeSlotRequest,
+    response: Response,
+    db: DbSession,
+    _tenant: CurrentTenant,
+    clock: CurrentClock,
+    llm: Annotated[LLMClient, Depends(get_llm_client)],
+) -> SlotProposalResult:
+    """Staff ask the AI to propose one slot (US-19): 201 with a stored proposal, or 200 saying
+    it was routed to staff or no valid slot was found. Nothing is booked."""
+    try:
+        result = service.propose_slot(
+            db, enquiry_id, staff_id=request.staff_id, client=llm, clock=clock
+        )
+    except AIProposalFailed:
+        db.commit()  # keep the AI call log even when the attempt failed
+        raise
+    db.commit()
+    response.status_code = (
+        status.HTTP_201_CREATED if result.outcome == "proposed" else status.HTTP_200_OK
+    )
+    return result

@@ -31,6 +31,8 @@ One meaning per term, used the same way in code, docs and the UI. Terms marked *
 | AI interaction *(later, Phase 1)* | One logged LLM call: prompt, response, model, tokens, latency, cost. | `AIInteraction` |
 | Slot | A 30-minute block of one practitioner's time inside opening hours, pre-made 21 days ahead. Free until an appointment takes it. | `Slot` (US-17) |
 | Free slot | A start time where one practitioner has enough back-to-back free blocks for a service (a 45-minute service needs two). | `FreeSlot` (US-17) |
+| Slot proposal | One slot the AI proposed for an enquiry after calling `find_free_slots`. Stored as `proposed`; never booked without staff. | `SlotProposal` (US-19) |
+| Tool use | The model asks our code to run a named function with arguments; our code checks the request, runs it and sends back the result. The model never runs anything itself. | `propose_with_tools` (US-19) |
 | Appointment | A booked visit: one customer, one service, one practitioner, a start and an end. Status `booked` for now; more statuses later. | `Appointment` (US-17) |
 | Approved knowledge *(later, Phase 3)* | The business documents the assistant may answer from: services, prices, hours, policies, FAQs. | `KnowledgeDocument` |
 

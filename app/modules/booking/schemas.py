@@ -26,3 +26,28 @@ class AppointmentRead(BaseModel):
     starts_at: datetime
     ends_at: datetime
     status: str
+
+
+class SlotProposalRead(BaseModel):
+    """An AI-proposed slot, as staff see it. Nothing is booked until staff approve (US-20)."""
+
+    id: int
+    enquiry_id: int
+    status: str
+    service_id: int
+    service_name: str
+    staff_id: int
+    staff_name: str
+    starts_at: datetime
+    ends_at: datetime
+    injection_suspected: bool
+    model: str
+    prompt_version: str
+    created_at: datetime
+
+
+class SlotProposalResult(BaseModel):
+    """What Propose slot returns: a proposal, or why there is none."""
+
+    outcome: Literal["proposed", "routed_to_staff", "no_valid_proposal"]
+    proposal: SlotProposalRead | None = None

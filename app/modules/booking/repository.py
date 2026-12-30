@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import Appointment, Slot
+from .models import Appointment, Slot, SlotProposal
 
 
 def any_slot(session: Session) -> bool:
@@ -35,3 +35,14 @@ def insert_appointment(session: Session, appointment: Appointment) -> Appointmen
 def appointment_for_enquiry(session: Session, enquiry_id: int) -> Appointment | None:
     query = select(Appointment).where(Appointment.enquiry_id == enquiry_id)
     return session.scalars(query.order_by(Appointment.id.desc())).first()
+
+
+def insert_proposal(session: Session, proposal: SlotProposal) -> SlotProposal:
+    session.add(proposal)
+    session.flush()
+    return proposal
+
+
+def latest_proposal_for_enquiry(session: Session, enquiry_id: int) -> SlotProposal | None:
+    query = select(SlotProposal).where(SlotProposal.enquiry_id == enquiry_id)
+    return session.scalars(query.order_by(SlotProposal.id.desc())).first()

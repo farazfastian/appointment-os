@@ -1,6 +1,22 @@
 """Booking module: practitioners' slots and appointments (Phase 2). Public interface below."""
 
-from .schemas import AppointmentRead, FreeSlot, TimeOfDayFilter
+from .proposals import AIProposalFailed, latest_proposal_for_enquiry, propose_slot
+from .proposer import (
+    MAX_TOOL_CALLS,
+    SLOT_PROMPT_NAME,
+    SLOT_PROMPT_VERSION,
+    ProposalContext,
+    ProposalService,
+    SlotAnswer,
+    propose_with_tools,
+)
+from .schemas import (
+    AppointmentRead,
+    FreeSlot,
+    SlotProposalRead,
+    SlotProposalResult,
+    TimeOfDayFilter,
+)
 from .service import (
     InvalidBooking,
     SlotTaken,
@@ -12,9 +28,18 @@ from .service import (
 )
 
 __all__ = [
+    "MAX_TOOL_CALLS",
+    "SLOT_PROMPT_NAME",
+    "SLOT_PROMPT_VERSION",
+    "AIProposalFailed",
     "AppointmentRead",
     "FreeSlot",
     "InvalidBooking",
+    "ProposalContext",
+    "ProposalService",
+    "SlotAnswer",
+    "SlotProposalRead",
+    "SlotProposalResult",
     "SlotTaken",
     "TimeOfDayFilter",
     "appointment_for_enquiry",
@@ -22,4 +47,7 @@ __all__ = [
     "find_free_slots",
     "generate_slots",
     "has_slots",
+    "latest_proposal_for_enquiry",
+    "propose_slot",
+    "propose_with_tools",
 ]
