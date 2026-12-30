@@ -14,6 +14,9 @@ from .client import LLMBadResponse, LLMRequest, LLMResponse, LLMUnavailable, Too
 # "Busy" answers (rate limit, overloaded) are worth a short retry; other errors are not.
 RETRY_STATUSES = frozenset({429, 503})
 RETRY_WAITS = (1.0, 2.0)  # seconds before attempts 2 and 3
+# A 429's Retry-After is honoured up to this many seconds (a per-minute limit). A longer
+# one (a daily limit) won't clear by waiting, so we fall back to the usual short wait.
+MAX_RETRY_AFTER = 60.0
 
 
 class OpenAICompatibleClient:
@@ -60,7 +63,7 @@ class OpenAICompatibleClient:
         for wait in RETRY_WAITS:
             if response.status_code not in RETRY_STATUSES:
                 break
-            self._sleep(wait)
+            self._sleep(_wait_for(response, wait))
             response = self._post(body)
         if response.status_code != 200:
             # The body is not included: it can echo the request or the key.
@@ -76,6 +79,16 @@ class OpenAICompatibleClient:
         except httpx.HTTPError as error:
             name = type(error).__name__
             raise LLMUnavailable(f"LLM request failed: {name}", detail=name) from None
+
+
+def _wait_for(response: httpx.Response, default: float) -> float:
+    if response.status_code != 429:
+        return default
+    try:
+        asked = float(response.headers.get("retry-after", ""))
+    except ValueError:
+        return default
+    return asked if default <= asked <= MAX_RETRY_AFTER else default
 
 
 def _parse(response: httpx.Response) -> LLMResponse:
